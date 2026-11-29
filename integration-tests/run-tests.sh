@@ -47,7 +47,7 @@ kubectl exec $POD_NAME -n $NS -- /bin/bash -c "
   cd /tmp
   export PATH=\$PATH:/home/pwuser/.local/bin:/home/pwuser/.venv/bin
 
-  BE_BASE_URL=\"http://graphrag:80\"
+  BE_BASE_URL=\"http://graphrag:80/api/graphrag/v1\"
   HAMS_BE_URL=\"http://${BE_POD_IP}:8079\"
   BASELINE_DATA_DIR=\"/tmp/data/graph_rag_baseline\"
 
