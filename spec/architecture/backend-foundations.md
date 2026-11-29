@@ -142,21 +142,21 @@ classDiagram
 **Objective:** Decouple application health reporting and metric telemetry from the primary business logic webservice.
 - **Sidecar Process & Typed Errors (`HamsError`):** The backend utilizes the external `hams` crate to run a separate sidecar listener (typically on a dedicated port like `8079`), configured via a nested `hams` block in the YAML config. `HamsHarness::init` in `src/hams_tools.rs` returns a typed `Result<Self, HamsError>` derived via `thiserror::Error` rather than `Result<Self, String>`.
 - **Telemetry & Probes:** HaMS provides out-of-the-box endpoints for Kubernetes-style liveness and readiness probes, and exposes Prometheus metrics.
-- **Lifecycle Integration:** The sidecar starts immediately after configuration validation but before DB connections are made. Once both the database connection and the LLM client are verified/initialized, the system marks the HaMS ready signal to true.
+- **Lifecycle Integration:** Following the fail-fast boot sequence in `AGENTS.md`, configuration validation, database connectivity, migrations, and domain client initialization all complete **before** starting HaMS (`/hams/alive`, `/hams/ready`) and marking ready.
 - **Graceful Shutdown:** The system integrates a `CancellationToken` that HaMS triggers on shutdown. The primary Axum server listens for this token cancellation to perform a graceful HTTP server shutdown.
 
 ### 6. LLM Tools Integration
 **Objective:** Provide internal abstractions for connecting to, prompting, and orchestrating Large Language Models.
 - **Interfaces:** The backend must include tools (`llm_tools`) that abstract API requests to LLMs (e.g., OpenAI, Anthropic, or local models).
 - **Domain Configuration & Error Type (`LlmConfig`, `LlmError`):** The `llm_tools` module (`src/llm_tools.rs`) owns `LlmConfig` (`provider`, `base_url`, `api_key`, `model`, `timeout_seconds`), `LlmError` (`thiserror::Error`), its `.validate() -> Result<(), LlmError>` implementation, and unit tests for LLM configuration validation. `AppConfig` composes `LlmConfig` and delegates validation to `self.llm.validate()?`.
-- **Fail-Fast Client Initialization:** `LlmClient::new(&config.llm) -> Result<Self, LlmError>` must be initialized during startup without `.unwrap()`. Any client initialization error must be logged via `tracing::error!` and terminate startup with a non-zero exit code (`process::exit(1)`) before the HaMS readiness signal is enabled.
+- **Fail-Fast Client Initialization:** `LlmClient::new(&config.llm) -> Result<Self, LlmError>` must be initialized during startup without `.unwrap()`. Any client initialization error must be logged via `tracing::error!` and terminate startup with a non-zero exit code (`process::exit(1)`) before starting HaMS or binding the HTTP listener.
 
 ### 7. Integration Testing (`make test-robot` / Robot Framework + Ragas)
 **Objective:** Validate end-to-end service behavior, API contracts, health/metrics probes, markdown ingestion, and AI query responses against the already-running Graphrag service using Robot Framework and **Ragas**.
-- **Pre-Running Service Assumption:** When `make test-robot` is invoked, the Graphrag backend (and its backing PostgreSQL + LLM endpoints) is expected to already be running (e.g. via `make watch` / `make dev` or in a container environment). The Robot Framework runner does not boot the Rust server itself; it verifies readiness via HaMS (`/health/ready`) and then executes tests directly against the live HTTP APIs.
+- **Pre-Running Service Assumption:** When `make test-robot` is invoked, the Graphrag backend (and its backing PostgreSQL + LLM endpoints) is expected to already be running (e.g. via `make watch` / `make dev` or in a container environment). The Robot Framework runner does not boot the Rust server itself; it verifies readiness via HaMS (`/hams/ready`) and then executes tests directly against the live HTTP APIs.
 - **Integration Test Suite (`integration-tests/`):** All integration and end-to-end journey tests are provided as Robot Framework suites (`integration-tests/tests/*.robot`), invoked via `make test-robot` (`./integration-tests/run-tests-local.sh`) and outputting HTML/XML reports to `integration-tests/reports/`.
 - **End-to-End Ingestion & Ragas AI Response Evaluation:**
-  - The Robot tests load the baseline `.md` files (`tests/data/graph_rag_baseline/*.md`) into Graphrag via its ingestion API.
+  - The Robot tests load the baseline `.md` files (`integration-tests/data/*.md`) into Graphrag via its ingestion API.
   - The tests then issue natural-language and multi-hop queries against the Graphrag query APIs and evaluate the responses using **Ragas** wrapped in a custom Robot Framework keyword library (`integration-tests/lib/RagasEvalLibrary.py`), asserting on RAG metrics such as **Faithfulness**, **Factual Correctness**, **Response Relevancy**, and **Context Recall**.
   - Every test case cleans up its ingested test data in `[Teardown]` hooks so the database remains clean across runs.
 
@@ -164,7 +164,7 @@ classDiagram
 flowchart LR
     Runner["make test-robot\n(integration-tests/run-tests-local.sh)"]
     Suites["Robot Suites\n(integration-tests/tests/*.robot)"]
-    MD["Baseline Markdown\n(tests/data/graph_rag_baseline/*.md)"]
+    MD["Baseline Markdown\n(integration-tests/data/*.md)"]
     AxumAPI["Running Graphrag API\n(localhost:8080)"]
     HaMSProbe["Running HaMS Sidecar\n(localhost:8079)"]
     Ragas["Ragas Evaluator\n(integration-tests/lib/RagasEvalLibrary.py)"]
@@ -193,9 +193,9 @@ sequenceDiagram
     participant Main as Application Entrypoint
     participant Config as Config Loader
     participant Tokio as Tokio Runtime
-    participant HaMS as HaMS Sidecar
     participant DB as Postgres (sqlx)
     participant LLM as LLM Client
+    participant HaMS as HaMS Sidecar
     participant Axum as Axum Webservice
 
     Main->>Config: Request Application Config
@@ -203,8 +203,6 @@ sequenceDiagram
     Main->>Tokio: Initialize Runtime based on Config (Fail-fast if error)
     Tokio-->>Main: Runtime Active
     Main->>Main: Initialize Telemetry & Logging
-    Main->>HaMS: Start Health Sidecar (Port 8079)
-    HaMS-->>Main: HaMS Liveness Active (Ready = false)
     Main->>DB: Initialize DB Connection Pool
     DB-->>Main: Pool Established
     Main->>DB: Verify pgvector Extension
@@ -212,7 +210,8 @@ sequenceDiagram
     DB-->>Main: Migrations Complete
     Main->>LLM: Initialize LlmClient (Fail-fast if error)
     LLM-->>Main: LlmClient Initialized
-    Main->>HaMS: Enable Ready Signal (ready_signal.enable())
+    Main->>HaMS: Start Health Sidecar (Port 8079) & Mark Ready
+    HaMS-->>Main: /hams/alive & /hams/ready Active
     Main->>Axum: Bind Router and Inject AppState (Config, Pool, LlmClient)
     Axum-->>Main: Listening on HTTP (Port 8080)
     Note over Main, Axum: Application Ready & Serving Traffic
