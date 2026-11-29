@@ -1,296 +1,288 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<robot generator="Robot 7.5.1 (Python 3.14.10 on linux)" generated="2026-11-29T18:03:38.703117" rpa="false" schemaversion="5">
+<robot generator="Robot 7.5.1 (Python 3.14.10 on linux)" generated="2026-11-29T18:42:09.172353" rpa="false" schemaversion="5">
 <suite id="s1" name="Robot-Tests" source="/tmp/robot-tests">
 <suite id="s1-s1" name="Tests" source="/tmp/robot-tests/tests">
 <suite id="s1-s1-s1" name="01 Health And Foundation" source="/tmp/robot-tests/tests/01_health_and_foundation.robot">
 <test id="s1-s1-s1-t1" name="Verify HaMS Liveness Probe" line="10">
 <kw name="Verify Hams Liveness" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:03:39.128509" level="DEBUG">Starting new HTTP connection (1): 10.244.4.94:8079</msg>
-<msg time="2026-11-29T18:03:39.132515" level="DEBUG">http://10.244.4.94:8079 "GET /hams/alive HTTP/1.1" 200 29</msg>
+<msg time="2026-11-29T18:42:10.564867" level="DEBUG">Starting new HTTP connection (1): 10.244.4.95:8079</msg>
+<msg time="2026-11-29T18:42:10.568267" level="DEBUG">http://10.244.4.95:8079 "GET /hams/alive HTTP/1.1" 200 29</msg>
 <doc>Verifies that the HaMS /hams/alive endpoint returns HTTP 200.</doc>
-<status status="PASS" start="2026-11-29T18:03:39.121631" elapsed="0.012545"/>
+<status status="PASS" start="2026-11-29T18:42:10.171107" elapsed="0.398277"/>
 </kw>
 <doc>Confirms the HaMS /health/live probe returns HTTP 200 OK.</doc>
 <tag>hams</tag>
 <tag>health</tag>
-<status status="PASS" start="2026-11-29T18:03:39.117923" elapsed="0.016799"/>
+<status status="PASS" start="2026-11-29T18:42:10.167401" elapsed="0.402499"/>
 </test>
 <test id="s1-s1-s1-t2" name="Verify HaMS Readiness Probe" line="15">
 <kw name="Verify Hams Readiness" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:03:39.140225" level="DEBUG">Starting new HTTP connection (1): 10.244.4.94:8079</msg>
-<msg time="2026-11-29T18:03:39.143030" level="DEBUG">http://10.244.4.94:8079 "GET /hams/ready HTTP/1.1" 200 29</msg>
+<msg time="2026-11-29T18:42:10.578565" level="DEBUG">http://10.244.4.95:8079 "GET /hams/ready HTTP/1.1" 200 29</msg>
 <doc>Verifies that the HaMS /hams/ready endpoint returns HTTP 200.</doc>
-<status status="PASS" start="2026-11-29T18:03:39.137667" elapsed="0.006681"/>
+<status status="PASS" start="2026-11-29T18:42:10.573675" elapsed="0.005816"/>
 </kw>
 <doc>Confirms the HaMS /health/ready probe returns HTTP 200 OK after DB and LLM client initialization.</doc>
 <tag>hams</tag>
 <tag>health</tag>
-<status status="PASS" start="2026-11-29T18:03:39.135763" elapsed="0.009116"/>
+<status status="PASS" start="2026-11-29T18:42:10.570976" elapsed="0.008988"/>
 </test>
 <test id="s1-s1-s1-t3" name="Verify HaMS Prometheus Metrics Exposure" line="20">
 <kw name="Verify Hams Metrics" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:03:39.150514" level="DEBUG">Starting new HTTP connection (1): 10.244.4.94:8079</msg>
-<msg time="2026-11-29T18:03:39.152746" level="DEBUG">http://10.244.4.94:8079 "GET /hams/metrics HTTP/1.1" 200 21</msg>
-<msg time="2026-11-29T18:03:39.154253" level="INFO">${metrics} = No metrics registered</msg>
+<msg time="2026-11-29T18:42:10.586318" level="DEBUG">http://10.244.4.95:8079 "GET /hams/metrics HTTP/1.1" 200 21</msg>
+<msg time="2026-11-29T18:42:10.587323" level="INFO">${metrics} = No metrics registered</msg>
 <var>${metrics}</var>
 <doc>Verifies that the HaMS /hams/metrics endpoint returns non-empty Prometheus metrics.</doc>
-<status status="PASS" start="2026-11-29T18:03:39.148262" elapsed="0.006131"/>
+<status status="PASS" start="2026-11-29T18:42:10.582521" elapsed="0.004909"/>
 </kw>
 <kw name="Should Not Be Empty" owner="BuiltIn">
-<msg time="2026-11-29T18:03:39.156947" level="INFO">Length is 21.</msg>
+<msg time="2026-11-29T18:42:10.589497" level="INFO">Length is 21.</msg>
 <arg>${metrics}</arg>
 <doc>Verifies that the given item is not empty.</doc>
-<status status="PASS" start="2026-11-29T18:03:39.154877" elapsed="0.002478"/>
+<status status="PASS" start="2026-11-29T18:42:10.587836" elapsed="0.001877"/>
 </kw>
 <doc>Confirms the HaMS /metrics endpoint exposes Prometheus telemetry.</doc>
 <tag>hams</tag>
 <tag>metrics</tag>
-<status status="PASS" start="2026-11-29T18:03:39.146322" elapsed="0.011567"/>
+<status status="PASS" start="2026-11-29T18:42:10.580954" elapsed="0.009142"/>
 </test>
 <test id="s1-s1-s1-t4" name="Verify Axum Hello Endpoint" line="26">
 <kw name="Get Hello Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:03:39.163604" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T18:03:39.169598" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/hello HTTP/1.1" 200 13</msg>
-<msg time="2026-11-29T18:03:39.170921" level="INFO">${body} = Hello, World!</msg>
+<msg time="2026-11-29T18:42:10.594839" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T18:42:10.600552" level="DEBUG">http://graphrag:80 "GET /hello HTTP/1.1" 200 13</msg>
+<msg time="2026-11-29T18:42:10.601575" level="INFO">${body} = Hello, World!</msg>
 <var>${body}</var>
 <doc>Calls GET /hello on the running Graphrag Axum service.</doc>
-<status status="PASS" start="2026-11-29T18:03:39.161400" elapsed="0.009640"/>
+<status status="PASS" start="2026-11-29T18:42:10.592452" elapsed="0.009234"/>
 </kw>
 <kw name="Should Be Equal As Strings" owner="BuiltIn">
-<msg time="2026-11-29T18:03:39.172616" level="DEBUG">Argument types are:
+<msg time="2026-11-29T18:42:10.603168" level="DEBUG">Argument types are:
 &lt;class 'str'&gt;
 &lt;class 'str'&gt;</msg>
 <arg>${body}</arg>
 <arg>Hello, World!</arg>
 <doc>Fails if objects are unequal after converting them to strings.</doc>
-<status status="PASS" start="2026-11-29T18:03:39.171519" elapsed="0.001337"/>
+<status status="PASS" start="2026-11-29T18:42:10.602131" elapsed="0.001266"/>
 </kw>
 <doc>Confirms the primary Axum HTTP router responds on GET /hello.</doc>
 <tag>api</tag>
 <tag>foundation</tag>
-<status status="PASS" start="2026-11-29T18:03:39.159338" elapsed="0.013976"/>
+<status status="PASS" start="2026-11-29T18:42:10.590832" elapsed="0.012936"/>
 </test>
 <test id="s1-s1-s1-t5" name="Verify Axum Configured Prefix Hello Endpoint" line="32">
 <kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:03:39.178277" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T18:03:39.182819" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/api/graphrag/v1/hello HTTP/1.1" 404 0</msg>
-<msg time="2026-11-29T18:03:39.183742" level="FAIL">GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello expected status 200, got 404: </msg>
-<msg time="2026-11-29T18:03:39.187622" level="DEBUG">Traceback (most recent call last):
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 66, in get_prefix_endpoint
-    raise AssertionError(
-        f"GET {url} expected status {expected_status}, got {resp.status_code}: {resp.text}"
-    )
-AssertionError: GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello expected status 200, got 404:</msg>
+<msg time="2026-11-29T18:42:10.610986" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/hello HTTP/1.1" 200 13</msg>
+<msg time="2026-11-29T18:42:10.611976" level="INFO">${response} = Hello, World!</msg>
 <var>${response}</var>
 <arg>/api/graphrag/v1/hello</arg>
 <arg>expected_status=200</arg>
 <doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
-<status status="FAIL" start="2026-11-29T18:03:39.175820" elapsed="0.011997">GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello expected status 200, got 404: </status>
+<status status="PASS" start="2026-11-29T18:42:10.606863" elapsed="0.005216"/>
 </kw>
 <kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T18:42:10.613665" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
 <arg>${response}</arg>
 <arg>Hello, World!</arg>
 <doc>Fails if objects are unequal after converting them to strings.</doc>
-<status status="NOT RUN" start="2026-11-29T18:03:39.188371" elapsed="0.000085"/>
+<status status="PASS" start="2026-11-29T18:42:10.612557" elapsed="0.001371"/>
 </kw>
 <doc>Confirms the primary Axum HTTP router responds on GET /api/graphrag/v1/hello.</doc>
 <tag>api</tag>
 <tag>positive</tag>
 <tag>prefix</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.174177" elapsed="0.014802">GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello expected status 200, got 404: </status>
+<status status="PASS" start="2026-11-29T18:42:10.604524" elapsed="0.009768"/>
 </test>
 <test id="s1-s1-s1-t6" name="Verify Axum Negative: Unknown Prefix Returns 404" line="38">
 <kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:03:39.194145" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T18:03:39.198584" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/api/unknown-service/v1/hello HTTP/1.1" 404 0</msg>
-<msg time="2026-11-29T18:03:39.199835" level="INFO">${response} = </msg>
+<msg time="2026-11-29T18:42:10.621104" level="DEBUG">http://graphrag:80 "GET /api/unknown-service/v1/hello HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T18:42:10.622020" level="INFO">${response} = </msg>
 <var>${response}</var>
 <arg>/api/unknown-service/v1/hello</arg>
 <arg>expected_status=404</arg>
 <doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
-<status status="PASS" start="2026-11-29T18:03:39.191674" elapsed="0.008283"/>
+<status status="PASS" start="2026-11-29T18:42:10.617484" elapsed="0.004636"/>
 </kw>
 <doc>Confirms that requests to non-existent API prefixes return HTTP 404.</doc>
 <tag>api</tag>
 <tag>negative</tag>
 <tag>prefix</tag>
-<status status="PASS" start="2026-11-29T18:03:39.189962" elapsed="0.010377"/>
+<status status="PASS" start="2026-11-29T18:42:10.615038" elapsed="0.007681"/>
 </test>
 <test id="s1-s1-s1-t7" name="Verify Axum Negative: Incomplete Prefix Path Returns 404" line="43">
 <kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:03:39.205231" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T18:03:39.209754" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/api/graphrag/hello HTTP/1.1" 404 0</msg>
-<msg time="2026-11-29T18:03:39.210967" level="INFO">${response} = </msg>
+<msg time="2026-11-29T18:42:10.629088" level="DEBUG">http://graphrag:80 "GET /api/graphrag/hello HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T18:42:10.630393" level="INFO">${response} = </msg>
 <var>${response}</var>
 <arg>/api/graphrag/hello</arg>
 <arg>expected_status=404</arg>
 <doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
-<status status="PASS" start="2026-11-29T18:03:39.202945" elapsed="0.008144"/>
+<status status="PASS" start="2026-11-29T18:42:10.625574" elapsed="0.004936"/>
 </kw>
 <doc>Confirms that requests with missing path segments return HTTP 404.</doc>
 <tag>api</tag>
 <tag>negative</tag>
 <tag>prefix</tag>
-<status status="PASS" start="2026-11-29T18:03:39.201219" elapsed="0.010243"/>
+<status status="PASS" start="2026-11-29T18:42:10.623596" elapsed="0.007335"/>
 </test>
 <doc>Verifies HaMS sidecar health/metrics probes and foundational Axum endpoints on a running Graphrag instance.</doc>
-<status status="FAIL" start="2026-11-29T18:03:38.878026" elapsed="0.334892"/>
+<status status="PASS" start="2026-11-29T18:42:09.369793" elapsed="1.262843"/>
 </suite>
 <suite id="s1-s1-s2" name="02 Graph Rag Baseline" source="/tmp/robot-tests/tests/02_graph_rag_baseline.robot">
 <kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
-<msg time="2026-11-29T18:03:39.240128" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T18:03:39.245339" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 401 59</msg>
-<msg time="2026-11-29T18:03:39.246322" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
-<msg time="2026-11-29T18:03:39.247992" level="DEBUG">Traceback (most recent call last):
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 102, in load_baseline_markdown_directory
+<msg time="2026-11-29T18:42:11.060511" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T18:42:11.072539" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 403 67</msg>
+<msg time="2026-11-29T18:42:11.073792" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
+<msg time="2026-11-29T18:42:11.078284" level="DEBUG">Traceback (most recent call last):
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 131, in load_baseline_markdown_directory
     results.append(self.load_markdown_file(path))
                    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 84, in load_markdown_file
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 113, in load_markdown_file
     raise AssertionError(
         f"Failed to ingest markdown file {filename} at {url}: status={resp.status_code}, body={resp.text}"
     )
-AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
+AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
 <arg>${BASELINE_DATA_DIR}</arg>
 <doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
-<status status="FAIL" start="2026-11-29T18:03:39.236873" elapsed="0.011296">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:10.658338" elapsed="0.420350">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </kw>
 <test id="s1-s1-s2-t1" name="Single-Hop Query: Apollo 11 Command Module Pilot" line="16">
 <doc>Verifies Graphrag accurately answers who piloted the Command Module Columbia and remained in lunar orbit.</doc>
 <tag>graphrag</tag>
 <tag>ragas</tag>
 <tag>single-hop</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.248488" elapsed="0.001881">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.079126" elapsed="0.001920">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <test id="s1-s1-s2-t2" name="Multi-Hop Query: Presidential Goal Fulfilled By Apollo 11 Crew" line="30">
 <doc>Traverses across Project Apollo, JFK, and the Apollo 11 crew to verify multi-hop synthesis.</doc>
 <tag>graphrag</tag>
 <tag>multi-hop</tag>
 <tag>ragas</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.251278" elapsed="0.001733">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.082271" elapsed="0.002141">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <test id="s1-s1-s2-t3" name="Multi-Hop Query: West Point Graduates On Apollo 11" line="44">
 <doc>Synthesizes biographical facts across Buzz Aldrin and Michael Collins markdown documents.</doc>
 <tag>graphrag</tag>
 <tag>multi-hop</tag>
 <tag>ragas</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.254140" elapsed="0.001818">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.085505" elapsed="0.001555">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
 <doc>Deletes all documents ingested during the suite in [Teardown].</doc>
-<status status="PASS" start="2026-11-29T18:03:39.257560" elapsed="0.000435"/>
+<status status="PASS" start="2026-11-29T18:42:11.088717" elapsed="0.000388"/>
 </kw>
 <doc>Loads the baseline Apollo 11 markdown dataset into the running Graphrag API, executes single-hop and multi-hop queries, and evaluates AI responses using Ragas.</doc>
-<status status="FAIL" start="2026-11-29T18:03:39.215423" elapsed="0.042764">Suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:10.636074" elapsed="0.453257">Suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </suite>
 <suite id="s1-s1-s3" name="03 Graph Rag Bread Api" source="/tmp/robot-tests/tests/03_graph_rag_bread_api.robot">
 <kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
-<msg time="2026-11-29T18:03:39.273158" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T18:03:39.277830" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 401 59</msg>
-<msg time="2026-11-29T18:03:39.278722" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
-<msg time="2026-11-29T18:03:39.280148" level="DEBUG">Traceback (most recent call last):
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 102, in load_baseline_markdown_directory
+<msg time="2026-11-29T18:42:11.502463" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T18:42:11.509236" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 403 67</msg>
+<msg time="2026-11-29T18:42:11.510371" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
+<msg time="2026-11-29T18:42:11.512395" level="DEBUG">Traceback (most recent call last):
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 131, in load_baseline_markdown_directory
     results.append(self.load_markdown_file(path))
                    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 84, in load_markdown_file
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 113, in load_markdown_file
     raise AssertionError(
         f"Failed to ingest markdown file {filename} at {url}: status={resp.status_code}, body={resp.text}"
     )
-AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
+AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
 <arg>${BASELINE_DATA_DIR}</arg>
 <doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
-<status status="FAIL" start="2026-11-29T18:03:39.270134" elapsed="0.010164">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.102347" elapsed="0.410247">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </kw>
 <test id="s1-s1-s3-t1" name="BREAD Operations: Documents Resource" line="16">
 <doc>Exercises Browse, Read, Edit, Add, Delete across /documents endpoints.</doc>
 <tag>bread</tag>
 <tag>documents</tag>
 <tag>graphrag</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.280595" elapsed="0.001615">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.512949" elapsed="0.001775">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <test id="s1-s1-s3-t2" name="BREAD Operations: Nodes Resource" line="41">
 <doc>Exercises Browse, Read, Edit, Add, Delete across /nodes endpoints.</doc>
 <tag>bread</tag>
 <tag>graphrag</tag>
 <tag>nodes</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.283231" elapsed="0.001648">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.515507" elapsed="0.001465">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <test id="s1-s1-s3-t3" name="BREAD Operations: Edges Resource" line="66">
 <doc>Exercises Browse, Read, Edit, Add, Delete across /edges endpoints.</doc>
 <tag>bread</tag>
 <tag>edges</tag>
 <tag>graphrag</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.285946" elapsed="0.001438">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.518198" elapsed="0.001462">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <test id="s1-s1-s3-t4" name="BREAD Operations: Communities Resource" line="88">
 <doc>Exercises Browse, Read, Edit, and Rebuild across /communities endpoints.</doc>
 <tag>bread</tag>
 <tag>communities</tag>
 <tag>graphrag</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.288281" elapsed="0.001742">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.520829" elapsed="0.001509">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <test id="s1-s1-s3-t5" name="BREAD Impact On Graphrag Query Answering" line="109">
 <doc>Verifies that adding a new node and edge via BREAD immediately reflects in subsequent /query answers.</doc>
 <tag>bread</tag>
 <tag>graphrag</tag>
 <tag>query</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.290865" elapsed="0.001568">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.523459" elapsed="0.001609">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
 <doc>Deletes all documents ingested during the suite in [Teardown].</doc>
-<status status="PASS" start="2026-11-29T18:03:39.294016" elapsed="0.000428"/>
+<status status="PASS" start="2026-11-29T18:42:11.526679" elapsed="0.000380"/>
 </kw>
 <doc>End-to-End integration test suite for Graph RAG Browse, Read, Edit, Add, Delete (BREAD) REST APIs.</doc>
-<status status="FAIL" start="2026-11-29T18:03:39.260940" elapsed="0.033661">Suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.091924" elapsed="0.435278">Suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </suite>
 <suite id="s1-s1-s4" name="04 Graph Rag Mcp" source="/tmp/robot-tests/tests/04_graph_rag_mcp.robot">
 <kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
-<msg time="2026-11-29T18:03:39.371290" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T18:03:39.376003" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 401 59</msg>
-<msg time="2026-11-29T18:03:39.376862" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
-<msg time="2026-11-29T18:03:39.378258" level="DEBUG">Traceback (most recent call last):
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 102, in load_baseline_markdown_directory
+<msg time="2026-11-29T18:42:12.022469" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T18:42:12.028473" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 403 67</msg>
+<msg time="2026-11-29T18:42:12.029773" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
+<msg time="2026-11-29T18:42:12.031205" level="DEBUG">Traceback (most recent call last):
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 131, in load_baseline_markdown_directory
     results.append(self.load_markdown_file(path))
                    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 84, in load_markdown_file
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 113, in load_markdown_file
     raise AssertionError(
         f"Failed to ingest markdown file {filename} at {url}: status={resp.status_code}, body={resp.text}"
     )
-AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
+AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
 <arg>${BASELINE_DATA_DIR}</arg>
 <doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
-<status status="FAIL" start="2026-11-29T18:03:39.368366" elapsed="0.010040">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.625271" elapsed="0.406074">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </kw>
 <test id="s1-s1-s4-t1" name="MCP Protocol Handshake and Discovery" line="14">
 <doc>Verifies initialize, ping, notifications/initialized, and tools/list via JSON-RPC 2.0.</doc>
 <tag>handshake</tag>
 <tag>mcp</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.378684" elapsed="0.001630">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:12.031636" elapsed="0.001543">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <test id="s1-s1-s4-t2" name="MCP Baseline Tool: Hello" line="67">
 <doc>Verifies canonical hello smoke-test tool with greeting and error behavior.</doc>
 <tag>hello</tag>
 <tag>mcp</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.381393" elapsed="0.001573">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:12.034152" elapsed="0.001330">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <test id="s1-s1-s4-t3" name="MCP BREAD Lifecycle: Documents" line="82">
 <doc>Exercises document BREAD tools over MCP JSON-RPC.</doc>
 <tag>bread</tag>
 <tag>documents</tag>
 <tag>mcp</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.383936" elapsed="0.001545">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:12.036355" elapsed="0.001373">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <test id="s1-s1-s4-t4" name="MCP BREAD Lifecycle: Nodes and Edges" line="117">
 <doc>Exercises node and edge BREAD tools over MCP JSON-RPC.</doc>
@@ -298,35 +290,35 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 <tag>edges</tag>
 <tag>mcp</tag>
 <tag>nodes</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.386386" elapsed="0.001470">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:12.038651" elapsed="0.001292">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <test id="s1-s1-s4-t5" name="MCP Pipeline Query Tool" line="152">
 <doc>Exercises graphrag_query tool to verify end-to-end RAG reasoning over MCP.</doc>
 <tag>mcp</tag>
 <tag>pipeline</tag>
 <tag>query</tag>
-<status status="FAIL" start="2026-11-29T18:03:39.388786" elapsed="0.001472">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:12.040886" elapsed="0.001327">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </test>
 <kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
 <doc>Deletes all documents ingested during the suite in [Teardown].</doc>
-<status status="PASS" start="2026-11-29T18:03:39.391809" elapsed="0.000445"/>
+<status status="PASS" start="2026-11-29T18:42:12.043741" elapsed="0.000389"/>
 </kw>
 <doc>End-to-End integration test suite for Graph RAG Model Context Protocol (MCP) Service.</doc>
-<status status="FAIL" start="2026-11-29T18:03:39.296943" elapsed="0.095486">Suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:42:11.529572" elapsed="0.514709">Suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
 </suite>
-<status status="FAIL" start="2026-11-29T18:03:38.873664" elapsed="0.521883"/>
+<status status="FAIL" start="2026-11-29T18:42:09.365783" elapsed="2.681142"/>
 </suite>
-<status status="FAIL" start="2026-11-29T18:03:38.706840" elapsed="0.691295"/>
+<status status="FAIL" start="2026-11-29T18:42:09.176376" elapsed="2.872869"/>
 </suite>
 <statistics>
 <total>
-<stat pass="6" fail="14" skip="0">All Tests</stat>
+<stat pass="7" fail="13" skip="0">All Tests</stat>
 </total>
 <tag>
-<stat pass="3" fail="1" skip="0">api</stat>
+<stat pass="4" fail="0" skip="0">api</stat>
 <stat pass="0" fail="7" skip="0">bread</stat>
 <stat pass="0" fail="1" skip="0">communities</stat>
 <stat pass="0" fail="2" skip="0">documents</stat>
@@ -343,16 +335,16 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 <stat pass="2" fail="0" skip="0">negative</stat>
 <stat pass="0" fail="2" skip="0">nodes</stat>
 <stat pass="0" fail="1" skip="0">pipeline</stat>
-<stat pass="0" fail="1" skip="0">positive</stat>
-<stat pass="2" fail="1" skip="0">prefix</stat>
+<stat pass="1" fail="0" skip="0">positive</stat>
+<stat pass="3" fail="0" skip="0">prefix</stat>
 <stat pass="0" fail="2" skip="0">query</stat>
 <stat pass="0" fail="3" skip="0">ragas</stat>
 <stat pass="0" fail="1" skip="0">single-hop</stat>
 </tag>
 <suite>
-<stat name="Robot-Tests" id="s1" pass="6" fail="14" skip="0">Robot-Tests</stat>
-<stat name="Tests" id="s1-s1" pass="6" fail="14" skip="0">Robot-Tests.Tests</stat>
-<stat name="01 Health And Foundation" id="s1-s1-s1" pass="6" fail="1" skip="0">Robot-Tests.Tests.01 Health And Foundation</stat>
+<stat name="Robot-Tests" id="s1" pass="7" fail="13" skip="0">Robot-Tests</stat>
+<stat name="Tests" id="s1-s1" pass="7" fail="13" skip="0">Robot-Tests.Tests</stat>
+<stat name="01 Health And Foundation" id="s1-s1-s1" pass="7" fail="0" skip="0">Robot-Tests.Tests.01 Health And Foundation</stat>
 <stat name="02 Graph Rag Baseline" id="s1-s1-s2" pass="0" fail="3" skip="0">Robot-Tests.Tests.02 Graph Rag Baseline</stat>
 <stat name="03 Graph Rag Bread Api" id="s1-s1-s3" pass="0" fail="5" skip="0">Robot-Tests.Tests.03 Graph Rag Bread Api</stat>
 <stat name="04 Graph Rag Mcp" id="s1-s1-s4" pass="0" fail="5" skip="0">Robot-Tests.Tests.04 Graph Rag Mcp</stat>
