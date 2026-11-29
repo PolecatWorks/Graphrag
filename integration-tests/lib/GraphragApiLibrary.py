@@ -33,12 +33,14 @@ class GraphragApiLibrary:
         now = int(time.time())
         payload = {
             "iss": "http://mock-jwks:8080",
-            "aud": "graphrag",
+            "aud": "graphrag-api",
             "sub": "robot-test-user",
             "iat": now,
             "exp": now + 3600,
-            "realm_access": {
-                "roles": ["graph:read", "graph:write", "graph:admin"],
+            "resource_access": {
+                "graphrag-api": {
+                    "roles": ["graph:read", "graph:write", "graph:admin"],
+                },
             },
         }
         return jwt.encode(
@@ -506,10 +508,10 @@ class GraphragApiLibrary:
             )
 
     def mcp_request(
-        self, payload: Dict[str, Any], endpoint: str = "/api/v1/mcp", expected_status: int = 200
+        self, payload: Dict[str, Any], endpoint: str = "/api/graphrag/v1/mcp", expected_status: int = 200
     ) -> Any:
-        """Sends a JSON-RPC 2.0 request payload to an MCP endpoint (/api/v1/mcp or /mcp)."""
-        url = f"{self.api_base_url}{endpoint}"
+        """Sends a JSON-RPC 2.0 request payload to an MCP endpoint path (e.g. /api/graphrag/v1/mcp)."""
+        url = f"{self.be_base_url}{endpoint}"
         resp = self.session.post(url, json=payload, timeout=30)
         if resp.status_code != expected_status:
             raise AssertionError(
@@ -519,7 +521,7 @@ class GraphragApiLibrary:
             return None
         return resp.json()
 
-    def mcp_initialize(self, endpoint: str = "/api/v1/mcp") -> Dict[str, Any]:
+    def mcp_initialize(self, endpoint: str = "/api/graphrag/v1/mcp") -> Dict[str, Any]:
         """Performs MCP initialize handshake."""
         payload = {
             "jsonrpc": "2.0",
@@ -536,7 +538,7 @@ class GraphragApiLibrary:
             raise AssertionError(f"MCP initialize returned error: {resp['error']}")
         return resp.get("result", {})
 
-    def mcp_notify_initialized(self, endpoint: str = "/api/v1/mcp") -> None:
+    def mcp_notify_initialized(self, endpoint: str = "/api/graphrag/v1/mcp") -> None:
         """Sends notifications/initialized notification (204 No Content expected)."""
         payload = {
             "jsonrpc": "2.0",
@@ -544,7 +546,7 @@ class GraphragApiLibrary:
         }
         self.mcp_request(payload, endpoint=endpoint, expected_status=204)
 
-    def mcp_ping(self, endpoint: str = "/api/v1/mcp") -> Dict[str, Any]:
+    def mcp_ping(self, endpoint: str = "/api/graphrag/v1/mcp") -> Dict[str, Any]:
         """Sends ping method to MCP server."""
         payload = {
             "jsonrpc": "2.0",
@@ -554,7 +556,7 @@ class GraphragApiLibrary:
         resp = self.mcp_request(payload, endpoint=endpoint)
         return resp.get("result", {})
 
-    def mcp_list_tools(self, endpoint: str = "/api/v1/mcp") -> List[Dict[str, Any]]:
+    def mcp_list_tools(self, endpoint: str = "/api/graphrag/v1/mcp") -> List[Dict[str, Any]]:
         """Queries tools/list on MCP server."""
         payload = {
             "jsonrpc": "2.0",
@@ -568,7 +570,7 @@ class GraphragApiLibrary:
         self,
         tool_name: str,
         arguments: Dict[str, Any] = None,
-        endpoint: str = "/api/v1/mcp",
+        endpoint: str = "/api/graphrag/v1/mcp",
     ) -> Dict[str, Any]:
         """Calls a tool via tools/call and returns the tool call result object."""
         if arguments is None:

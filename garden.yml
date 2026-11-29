@@ -185,8 +185,8 @@ spec:
       auth:
         issuer_url: "http://mock-jwks:8080"
         jwks_url: "http://mock-jwks:8080/jwks.json"
-        expected_audience: "graphrag"
-        client_id: "graphrag-client"
+        expected_audience: "graphrag-api"
+        client_id: "graphrag-api"
         jwks_cache_ttl_seconds: 300
       database:
         url: "postgres://postgres:postgres@postgres-test:5432/graphrag"
