@@ -1,7 +1,10 @@
-# GraphRAG Keycloak Client Claims & MCP Service Account Authentication PRD
+# Architecture Contract: GraphRAG Keycloak Client Claims & MCP Service Account Authentication
+
+> [!NOTE]
+> **Canonical Ecosystem Contract**: Ecosystem-wide OIDC/PKCE login, realm groups (`DataAgentAdmins`, `DataAgentUsers`), and token broadcast are canonically owned by **`PolecatWorks/Mfe-shell`** (`spec/architecture/keycloak-oidc-and-claims-contract.md`). This document defines the **GraphRAG** service-specific JWKS validation, `graphrag-api` client roles, and `graphrag-sa` M2M bindings.
 
 ## Overview
-This PRD defines the authentication and claims contract for **GraphRAG (`graphrag-rs`)**, specifying how GraphRAG:
+This architecture contract defines the authentication and claims contract for **GraphRAG (`graphrag-rs`)**, specifying how GraphRAG:
 1. **Acts as a Resource Server (`graphrag-api`)**: Validating incoming user and machine tokens via cluster Keycloak JWKS.
 2. **Defines Domain-Specific Claims & Roles**: Isolated under `resource_access['graphrag-api']` and custom `graphrag` claims.
 3. **Authenticates Upstream & Downstream MCP Clients**: Accepting authorized service accounts (such as `angry-agent-sa`) and invoking downstream data services with its own service account (`graphrag-sa`).
