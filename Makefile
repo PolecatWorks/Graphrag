@@ -116,11 +116,31 @@ helm-lint:
 
 # Garden deployment
 garden-up:
-	garden deploy --env local
+	@TAG="$${GRAPHRAG_TAG}"; \
+	if [ -z "$$TAG" ]; then \
+		CONTENT_SHA=$$(git log -1 --format=%H -- graphrag-container/ .github/workflows/docker-publish.yml); \
+		if [ -n "$$CONTENT_SHA" ] && docker manifest inspect "ghcr.io/polecatworks/graphrag:sha-$$CONTENT_SHA" >/dev/null 2>&1; then \
+			TAG="sha-$$CONTENT_SHA"; \
+		else \
+			TAG="main"; \
+		fi; \
+	fi; \
+	echo "Using GRAPHRAG_TAG=$$TAG"; \
+	GRAPHRAG_TAG="$$TAG" garden deploy --env local
 
 # Garden integration tests
 garden-test:
-	garden test --env local
+	@TAG="$${GRAPHRAG_TAG}"; \
+	if [ -z "$$TAG" ]; then \
+		CONTENT_SHA=$$(git log -1 --format=%H -- graphrag-container/ .github/workflows/docker-publish.yml); \
+		if [ -n "$$CONTENT_SHA" ] && docker manifest inspect "ghcr.io/polecatworks/graphrag:sha-$$CONTENT_SHA" >/dev/null 2>&1; then \
+			TAG="sha-$$CONTENT_SHA"; \
+		else \
+			TAG="main"; \
+		fi; \
+	fi; \
+	echo "Using GRAPHRAG_TAG=$$TAG"; \
+	GRAPHRAG_TAG="$$TAG" garden test --env local
 
 # Garden tear down
 garden-down:
