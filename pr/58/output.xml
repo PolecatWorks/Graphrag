@@ -1,81 +1,81 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<robot generator="Robot 7.5.1 (Python 3.14.10 on linux)" generated="2026-11-29T17:58:29.732411" rpa="false" schemaversion="5">
+<robot generator="Robot 7.5.1 (Python 3.14.10 on linux)" generated="2026-11-29T18:03:38.703117" rpa="false" schemaversion="5">
 <suite id="s1" name="Robot-Tests" source="/tmp/robot-tests">
 <suite id="s1-s1" name="Tests" source="/tmp/robot-tests/tests">
 <suite id="s1-s1-s1" name="01 Health And Foundation" source="/tmp/robot-tests/tests/01_health_and_foundation.robot">
 <test id="s1-s1-s1-t1" name="Verify HaMS Liveness Probe" line="10">
 <kw name="Verify Hams Liveness" owner="GraphragApiLibrary">
-<msg time="2026-11-29T17:58:30.366835" level="DEBUG">Starting new HTTP connection (1): 10.244.4.93:8079</msg>
-<msg time="2026-11-29T17:58:30.370599" level="DEBUG">http://10.244.4.93:8079 "GET /hams/alive HTTP/1.1" 200 29</msg>
+<msg time="2026-11-29T18:03:39.128509" level="DEBUG">Starting new HTTP connection (1): 10.244.4.94:8079</msg>
+<msg time="2026-11-29T18:03:39.132515" level="DEBUG">http://10.244.4.94:8079 "GET /hams/alive HTTP/1.1" 200 29</msg>
 <doc>Verifies that the HaMS /hams/alive endpoint returns HTTP 200.</doc>
-<status status="PASS" start="2026-11-29T17:58:30.360349" elapsed="0.011724"/>
+<status status="PASS" start="2026-11-29T18:03:39.121631" elapsed="0.012545"/>
 </kw>
 <doc>Confirms the HaMS /health/live probe returns HTTP 200 OK.</doc>
 <tag>hams</tag>
 <tag>health</tag>
-<status status="PASS" start="2026-11-29T17:58:30.356912" elapsed="0.015714"/>
+<status status="PASS" start="2026-11-29T18:03:39.117923" elapsed="0.016799"/>
 </test>
 <test id="s1-s1-s1-t2" name="Verify HaMS Readiness Probe" line="15">
 <kw name="Verify Hams Readiness" owner="GraphragApiLibrary">
-<msg time="2026-11-29T17:58:30.378777" level="DEBUG">Starting new HTTP connection (1): 10.244.4.93:8079</msg>
-<msg time="2026-11-29T17:58:30.381637" level="DEBUG">http://10.244.4.93:8079 "GET /hams/ready HTTP/1.1" 200 29</msg>
+<msg time="2026-11-29T18:03:39.140225" level="DEBUG">Starting new HTTP connection (1): 10.244.4.94:8079</msg>
+<msg time="2026-11-29T18:03:39.143030" level="DEBUG">http://10.244.4.94:8079 "GET /hams/ready HTTP/1.1" 200 29</msg>
 <doc>Verifies that the HaMS /hams/ready endpoint returns HTTP 200.</doc>
-<status status="PASS" start="2026-11-29T17:58:30.375946" elapsed="0.006902"/>
+<status status="PASS" start="2026-11-29T18:03:39.137667" elapsed="0.006681"/>
 </kw>
 <doc>Confirms the HaMS /health/ready probe returns HTTP 200 OK after DB and LLM client initialization.</doc>
 <tag>hams</tag>
 <tag>health</tag>
-<status status="PASS" start="2026-11-29T17:58:30.373872" elapsed="0.009477"/>
+<status status="PASS" start="2026-11-29T18:03:39.135763" elapsed="0.009116"/>
 </test>
 <test id="s1-s1-s1-t3" name="Verify HaMS Prometheus Metrics Exposure" line="20">
 <kw name="Verify Hams Metrics" owner="GraphragApiLibrary">
-<msg time="2026-11-29T17:58:30.394034" level="DEBUG">Starting new HTTP connection (1): 10.244.4.93:8079</msg>
-<msg time="2026-11-29T17:58:30.396990" level="DEBUG">http://10.244.4.93:8079 "GET /hams/metrics HTTP/1.1" 200 21</msg>
-<msg time="2026-11-29T17:58:30.398521" level="INFO">${metrics} = No metrics registered</msg>
+<msg time="2026-11-29T18:03:39.150514" level="DEBUG">Starting new HTTP connection (1): 10.244.4.94:8079</msg>
+<msg time="2026-11-29T18:03:39.152746" level="DEBUG">http://10.244.4.94:8079 "GET /hams/metrics HTTP/1.1" 200 21</msg>
+<msg time="2026-11-29T18:03:39.154253" level="INFO">${metrics} = No metrics registered</msg>
 <var>${metrics}</var>
 <doc>Verifies that the HaMS /hams/metrics endpoint returns non-empty Prometheus metrics.</doc>
-<status status="PASS" start="2026-11-29T17:58:30.386339" elapsed="0.012312"/>
+<status status="PASS" start="2026-11-29T18:03:39.148262" elapsed="0.006131"/>
 </kw>
 <kw name="Should Not Be Empty" owner="BuiltIn">
-<msg time="2026-11-29T17:58:30.400825" level="INFO">Length is 21.</msg>
+<msg time="2026-11-29T18:03:39.156947" level="INFO">Length is 21.</msg>
 <arg>${metrics}</arg>
 <doc>Verifies that the given item is not empty.</doc>
-<status status="PASS" start="2026-11-29T17:58:30.399125" elapsed="0.001905"/>
+<status status="PASS" start="2026-11-29T18:03:39.154877" elapsed="0.002478"/>
 </kw>
 <doc>Confirms the HaMS /metrics endpoint exposes Prometheus telemetry.</doc>
 <tag>hams</tag>
 <tag>metrics</tag>
-<status status="PASS" start="2026-11-29T17:58:30.384476" elapsed="0.017008"/>
+<status status="PASS" start="2026-11-29T18:03:39.146322" elapsed="0.011567"/>
 </test>
 <test id="s1-s1-s1-t4" name="Verify Axum Hello Endpoint" line="26">
 <kw name="Get Hello Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T17:58:30.406626" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T17:58:30.412218" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/hello HTTP/1.1" 200 13</msg>
-<msg time="2026-11-29T17:58:30.413557" level="INFO">${body} = Hello, World!</msg>
+<msg time="2026-11-29T18:03:39.163604" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T18:03:39.169598" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/hello HTTP/1.1" 200 13</msg>
+<msg time="2026-11-29T18:03:39.170921" level="INFO">${body} = Hello, World!</msg>
 <var>${body}</var>
 <doc>Calls GET /hello on the running Graphrag Axum service.</doc>
-<status status="PASS" start="2026-11-29T17:58:30.404221" elapsed="0.009458"/>
+<status status="PASS" start="2026-11-29T18:03:39.161400" elapsed="0.009640"/>
 </kw>
 <kw name="Should Be Equal As Strings" owner="BuiltIn">
-<msg time="2026-11-29T17:58:30.415191" level="DEBUG">Argument types are:
+<msg time="2026-11-29T18:03:39.172616" level="DEBUG">Argument types are:
 &lt;class 'str'&gt;
 &lt;class 'str'&gt;</msg>
 <arg>${body}</arg>
 <arg>Hello, World!</arg>
 <doc>Fails if objects are unequal after converting them to strings.</doc>
-<status status="PASS" start="2026-11-29T17:58:30.414151" elapsed="0.001320"/>
+<status status="PASS" start="2026-11-29T18:03:39.171519" elapsed="0.001337"/>
 </kw>
 <doc>Confirms the primary Axum HTTP router responds on GET /hello.</doc>
 <tag>api</tag>
 <tag>foundation</tag>
-<status status="PASS" start="2026-11-29T17:58:30.402605" elapsed="0.013260"/>
+<status status="PASS" start="2026-11-29T18:03:39.159338" elapsed="0.013976"/>
 </test>
 <test id="s1-s1-s1-t5" name="Verify Axum Configured Prefix Hello Endpoint" line="32">
 <kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T17:58:30.421024" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T17:58:30.426155" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/api/graphrag/v1/hello HTTP/1.1" 404 0</msg>
-<msg time="2026-11-29T17:58:30.427060" level="FAIL">GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello expected status 200, got 404: </msg>
-<msg time="2026-11-29T17:58:30.431096" level="DEBUG">Traceback (most recent call last):
+<msg time="2026-11-29T18:03:39.178277" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T18:03:39.182819" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/api/graphrag/v1/hello HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T18:03:39.183742" level="FAIL">GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello expected status 200, got 404: </msg>
+<msg time="2026-11-29T18:03:39.187622" level="DEBUG">Traceback (most recent call last):
   File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 66, in get_prefix_endpoint
     raise AssertionError(
         f"GET {url} expected status {expected_status}, got {resp.status_code}: {resp.text}"
@@ -85,63 +85,63 @@ AssertionError: GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello exp
 <arg>/api/graphrag/v1/hello</arg>
 <arg>expected_status=200</arg>
 <doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
-<status status="FAIL" start="2026-11-29T17:58:30.418708" elapsed="0.012578">GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello expected status 200, got 404: </status>
+<status status="FAIL" start="2026-11-29T18:03:39.175820" elapsed="0.011997">GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello expected status 200, got 404: </status>
 </kw>
 <kw name="Should Be Equal As Strings" owner="BuiltIn">
 <arg>${response}</arg>
 <arg>Hello, World!</arg>
 <doc>Fails if objects are unequal after converting them to strings.</doc>
-<status status="NOT RUN" start="2026-11-29T17:58:30.431837" elapsed="0.000086"/>
+<status status="NOT RUN" start="2026-11-29T18:03:39.188371" elapsed="0.000085"/>
 </kw>
 <doc>Confirms the primary Axum HTTP router responds on GET /api/graphrag/v1/hello.</doc>
 <tag>api</tag>
 <tag>positive</tag>
 <tag>prefix</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.416902" elapsed="0.015573">GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello expected status 200, got 404: </status>
+<status status="FAIL" start="2026-11-29T18:03:39.174177" elapsed="0.014802">GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello expected status 200, got 404: </status>
 </test>
 <test id="s1-s1-s1-t6" name="Verify Axum Negative: Unknown Prefix Returns 404" line="38">
 <kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T17:58:30.437767" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T17:58:30.443796" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/api/unknown-service/v1/hello HTTP/1.1" 404 0</msg>
-<msg time="2026-11-29T17:58:30.445055" level="INFO">${response} = </msg>
+<msg time="2026-11-29T18:03:39.194145" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T18:03:39.198584" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/api/unknown-service/v1/hello HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T18:03:39.199835" level="INFO">${response} = </msg>
 <var>${response}</var>
 <arg>/api/unknown-service/v1/hello</arg>
 <arg>expected_status=404</arg>
 <doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
-<status status="PASS" start="2026-11-29T17:58:30.435383" elapsed="0.009886"/>
+<status status="PASS" start="2026-11-29T18:03:39.191674" elapsed="0.008283"/>
 </kw>
 <doc>Confirms that requests to non-existent API prefixes return HTTP 404.</doc>
 <tag>api</tag>
 <tag>negative</tag>
 <tag>prefix</tag>
-<status status="PASS" start="2026-11-29T17:58:30.433658" elapsed="0.012042"/>
+<status status="PASS" start="2026-11-29T18:03:39.189962" elapsed="0.010377"/>
 </test>
 <test id="s1-s1-s1-t7" name="Verify Axum Negative: Incomplete Prefix Path Returns 404" line="43">
 <kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T17:58:30.452442" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T17:58:30.458742" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/api/graphrag/hello HTTP/1.1" 404 0</msg>
-<msg time="2026-11-29T17:58:30.459972" level="INFO">${response} = </msg>
+<msg time="2026-11-29T18:03:39.205231" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T18:03:39.209754" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/api/graphrag/hello HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T18:03:39.210967" level="INFO">${response} = </msg>
 <var>${response}</var>
 <arg>/api/graphrag/hello</arg>
 <arg>expected_status=404</arg>
 <doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
-<status status="PASS" start="2026-11-29T17:58:30.449143" elapsed="0.010941"/>
+<status status="PASS" start="2026-11-29T18:03:39.202945" elapsed="0.008144"/>
 </kw>
 <doc>Confirms that requests with missing path segments return HTTP 404.</doc>
 <tag>api</tag>
 <tag>negative</tag>
 <tag>prefix</tag>
-<status status="PASS" start="2026-11-29T17:58:30.447113" elapsed="0.013366"/>
+<status status="PASS" start="2026-11-29T18:03:39.201219" elapsed="0.010243"/>
 </test>
 <doc>Verifies HaMS sidecar health/metrics probes and foundational Axum endpoints on a running Graphrag instance.</doc>
-<status status="FAIL" start="2026-11-29T17:58:30.062696" elapsed="0.399795"/>
+<status status="FAIL" start="2026-11-29T18:03:38.878026" elapsed="0.334892"/>
 </suite>
 <suite id="s1-s1-s2" name="02 Graph Rag Baseline" source="/tmp/robot-tests/tests/02_graph_rag_baseline.robot">
 <kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
-<msg time="2026-11-29T17:58:30.488662" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T17:58:30.494361" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 401 59</msg>
-<msg time="2026-11-29T17:58:30.495337" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
-<msg time="2026-11-29T17:58:30.496991" level="DEBUG">Traceback (most recent call last):
+<msg time="2026-11-29T18:03:39.240128" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T18:03:39.245339" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 401 59</msg>
+<msg time="2026-11-29T18:03:39.246322" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
+<msg time="2026-11-29T18:03:39.247992" level="DEBUG">Traceback (most recent call last):
   File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 102, in load_baseline_markdown_directory
     results.append(self.load_markdown_file(path))
                    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
@@ -152,14 +152,14 @@ AssertionError: GET http://graphrag:80/api/graphrag/v1/api/graphrag/v1/hello exp
 AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
 <arg>${BASELINE_DATA_DIR}</arg>
 <doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
-<status status="FAIL" start="2026-11-29T17:58:30.485485" elapsed="0.011775">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:03:39.236873" elapsed="0.011296">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </kw>
 <test id="s1-s1-s2-t1" name="Single-Hop Query: Apollo 11 Command Module Pilot" line="16">
 <doc>Verifies Graphrag accurately answers who piloted the Command Module Columbia and remained in lunar orbit.</doc>
 <tag>graphrag</tag>
 <tag>ragas</tag>
 <tag>single-hop</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.497616" elapsed="0.002248">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.248488" elapsed="0.001881">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <test id="s1-s1-s2-t2" name="Multi-Hop Query: Presidential Goal Fulfilled By Apollo 11 Crew" line="30">
@@ -167,7 +167,7 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 <tag>graphrag</tag>
 <tag>multi-hop</tag>
 <tag>ragas</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.501001" elapsed="0.001855">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.251278" elapsed="0.001733">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <test id="s1-s1-s2-t3" name="Multi-Hop Query: West Point Graduates On Apollo 11" line="44">
@@ -175,23 +175,23 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 <tag>graphrag</tag>
 <tag>multi-hop</tag>
 <tag>ragas</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.503915" elapsed="0.001733">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.254140" elapsed="0.001818">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
 <doc>Deletes all documents ingested during the suite in [Teardown].</doc>
-<status status="PASS" start="2026-11-29T17:58:30.507351" elapsed="0.000385"/>
+<status status="PASS" start="2026-11-29T18:03:39.257560" elapsed="0.000435"/>
 </kw>
 <doc>Loads the baseline Apollo 11 markdown dataset into the running Graphrag API, executes single-hop and multi-hop queries, and evaluates AI responses using Ragas.</doc>
-<status status="FAIL" start="2026-11-29T17:58:30.465672" elapsed="0.042212">Suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.215423" elapsed="0.042764">Suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </suite>
 <suite id="s1-s1-s3" name="03 Graph Rag Bread Api" source="/tmp/robot-tests/tests/03_graph_rag_bread_api.robot">
 <kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
-<msg time="2026-11-29T17:58:30.524885" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T17:58:30.529925" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 401 59</msg>
-<msg time="2026-11-29T17:58:30.530925" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
-<msg time="2026-11-29T17:58:30.532402" level="DEBUG">Traceback (most recent call last):
+<msg time="2026-11-29T18:03:39.273158" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T18:03:39.277830" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 401 59</msg>
+<msg time="2026-11-29T18:03:39.278722" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
+<msg time="2026-11-29T18:03:39.280148" level="DEBUG">Traceback (most recent call last):
   File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 102, in load_baseline_markdown_directory
     results.append(self.load_markdown_file(path))
                    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
@@ -202,14 +202,14 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
 <arg>${BASELINE_DATA_DIR}</arg>
 <doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
-<status status="FAIL" start="2026-11-29T17:58:30.521659" elapsed="0.010888">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:03:39.270134" elapsed="0.010164">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </kw>
 <test id="s1-s1-s3-t1" name="BREAD Operations: Documents Resource" line="16">
 <doc>Exercises Browse, Read, Edit, Add, Delete across /documents endpoints.</doc>
 <tag>bread</tag>
 <tag>documents</tag>
 <tag>graphrag</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.532845" elapsed="0.002141">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.280595" elapsed="0.001615">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <test id="s1-s1-s3-t2" name="BREAD Operations: Nodes Resource" line="41">
@@ -217,7 +217,7 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 <tag>bread</tag>
 <tag>graphrag</tag>
 <tag>nodes</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.536674" elapsed="0.002125">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.283231" elapsed="0.001648">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <test id="s1-s1-s3-t3" name="BREAD Operations: Edges Resource" line="66">
@@ -225,7 +225,7 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 <tag>bread</tag>
 <tag>edges</tag>
 <tag>graphrag</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.540868" elapsed="0.002167">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.285946" elapsed="0.001438">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <test id="s1-s1-s3-t4" name="BREAD Operations: Communities Resource" line="88">
@@ -233,7 +233,7 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 <tag>bread</tag>
 <tag>communities</tag>
 <tag>graphrag</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.545678" elapsed="0.001898">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.288281" elapsed="0.001742">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <test id="s1-s1-s3-t5" name="BREAD Impact On Graphrag Query Answering" line="109">
@@ -241,23 +241,23 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 <tag>bread</tag>
 <tag>graphrag</tag>
 <tag>query</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.549220" elapsed="0.001845">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.290865" elapsed="0.001568">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
 <doc>Deletes all documents ingested during the suite in [Teardown].</doc>
-<status status="PASS" start="2026-11-29T17:58:30.553058" elapsed="0.000898"/>
+<status status="PASS" start="2026-11-29T18:03:39.294016" elapsed="0.000428"/>
 </kw>
 <doc>End-to-End integration test suite for Graph RAG Browse, Read, Edit, Add, Delete (BREAD) REST APIs.</doc>
-<status status="FAIL" start="2026-11-29T17:58:30.510962" elapsed="0.043229">Suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.260940" elapsed="0.033661">Suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </suite>
 <suite id="s1-s1-s4" name="04 Graph Rag Mcp" source="/tmp/robot-tests/tests/04_graph_rag_mcp.robot">
 <kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
-<msg time="2026-11-29T17:58:30.642024" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T17:58:30.648606" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 401 59</msg>
-<msg time="2026-11-29T17:58:30.649543" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
-<msg time="2026-11-29T17:58:30.650880" level="DEBUG">Traceback (most recent call last):
+<msg time="2026-11-29T18:03:39.371290" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T18:03:39.376003" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 401 59</msg>
+<msg time="2026-11-29T18:03:39.376862" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
+<msg time="2026-11-29T18:03:39.378258" level="DEBUG">Traceback (most recent call last):
   File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 102, in load_baseline_markdown_directory
     results.append(self.load_markdown_file(path))
                    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
@@ -268,20 +268,20 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</msg>
 <arg>${BASELINE_DATA_DIR}</arg>
 <doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
-<status status="FAIL" start="2026-11-29T17:58:30.639165" elapsed="0.011855">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
+<status status="FAIL" start="2026-11-29T18:03:39.368366" elapsed="0.010040">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </kw>
 <test id="s1-s1-s4-t1" name="MCP Protocol Handshake and Discovery" line="14">
 <doc>Verifies initialize, ping, notifications/initialized, and tools/list via JSON-RPC 2.0.</doc>
 <tag>handshake</tag>
 <tag>mcp</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.651295" elapsed="0.001742">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.378684" elapsed="0.001630">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <test id="s1-s1-s4-t2" name="MCP Baseline Tool: Hello" line="67">
 <doc>Verifies canonical hello smoke-test tool with greeting and error behavior.</doc>
 <tag>hello</tag>
 <tag>mcp</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.654298" elapsed="0.001621">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.381393" elapsed="0.001573">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <test id="s1-s1-s4-t3" name="MCP BREAD Lifecycle: Documents" line="82">
@@ -289,7 +289,7 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 <tag>bread</tag>
 <tag>documents</tag>
 <tag>mcp</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.656984" elapsed="0.001528">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.383936" elapsed="0.001545">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <test id="s1-s1-s4-t4" name="MCP BREAD Lifecycle: Nodes and Edges" line="117">
@@ -298,7 +298,7 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 <tag>edges</tag>
 <tag>mcp</tag>
 <tag>nodes</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.659535" elapsed="0.001446">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.386386" elapsed="0.001470">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <test id="s1-s1-s4-t5" name="MCP Pipeline Query Tool" line="152">
@@ -306,20 +306,20 @@ Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/gr
 <tag>mcp</tag>
 <tag>pipeline</tag>
 <tag>query</tag>
-<status status="FAIL" start="2026-11-29T17:58:30.662146" elapsed="0.001611">Parent suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.388786" elapsed="0.001472">Parent suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </test>
 <kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
 <doc>Deletes all documents ingested during the suite in [Teardown].</doc>
-<status status="PASS" start="2026-11-29T17:58:30.665355" elapsed="0.000493"/>
+<status status="PASS" start="2026-11-29T18:03:39.391809" elapsed="0.000445"/>
 </kw>
 <doc>End-to-End integration test suite for Graph RAG Model Context Protocol (MCP) Service.</doc>
-<status status="FAIL" start="2026-11-29T17:58:30.558806" elapsed="0.107218">Suite setup failed:
+<status status="FAIL" start="2026-11-29T18:03:39.296943" elapsed="0.095486">Suite setup failed:
 Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=401, body={"error":"Missing or malformed Authorization Bearer token"}</status>
 </suite>
-<status status="FAIL" start="2026-11-29T17:58:30.055161" elapsed="0.614879"/>
+<status status="FAIL" start="2026-11-29T18:03:38.873664" elapsed="0.521883"/>
 </suite>
-<status status="FAIL" start="2026-11-29T17:58:29.737164" elapsed="0.936457"/>
+<status status="FAIL" start="2026-11-29T18:03:38.706840" elapsed="0.691295"/>
 </suite>
 <statistics>
 <total>
