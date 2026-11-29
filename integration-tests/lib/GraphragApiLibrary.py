@@ -1,7 +1,9 @@
 import glob
 import os
+import time
 from typing import Any, Dict, List
 
+import jwt
 import requests
 
 
@@ -19,11 +21,37 @@ class GraphragApiLibrary:
         self.api_base_url = f"{self.be_base_url}/api/graphrag/v1"
         self.hams_base_url = hams_base_url.rstrip("/")
         self.ingested_document_ids: List[str] = []
+        self.session = requests.Session()
+        self.session.headers["Authorization"] = f"Bearer {self._mint_test_token()}"
+
+    @staticmethod
+    def _mint_test_token() -> str:
+        """Mints an RS256 JWT signed with the test private key for mock-jwks."""
+        key_path = os.path.join(os.path.dirname(__file__), "test_private_key.pem")
+        with open(key_path, "r", encoding="utf-8") as f:
+            private_key = f.read()
+        now = int(time.time())
+        payload = {
+            "iss": "http://mock-jwks:8080",
+            "aud": "graphrag",
+            "sub": "robot-test-user",
+            "iat": now,
+            "exp": now + 3600,
+            "realm_access": {
+                "roles": ["graph:read", "graph:write", "graph:admin"],
+            },
+        }
+        return jwt.encode(
+            payload,
+            private_key,
+            algorithm="RS256",
+            headers={"kid": "test-key-1"},
+        )
 
     def verify_hams_liveness(self) -> None:
         """Verifies that the HaMS /hams/alive endpoint returns HTTP 200."""
         url = f"{self.hams_base_url}/hams/alive"
-        resp = requests.get(url, timeout=10)
+        resp = self.session.get(url, timeout=10)
         if resp.status_code != 200:
             raise AssertionError(
                 f"HaMS liveness check failed at {url}: status={resp.status_code}, body={resp.text}"
@@ -32,7 +60,7 @@ class GraphragApiLibrary:
     def verify_hams_readiness(self) -> None:
         """Verifies that the HaMS /hams/ready endpoint returns HTTP 200."""
         url = f"{self.hams_base_url}/hams/ready"
-        resp = requests.get(url, timeout=10)
+        resp = self.session.get(url, timeout=10)
         if resp.status_code != 200:
             raise AssertionError(
                 f"HaMS readiness check failed at {url}: status={resp.status_code}, body={resp.text}"
@@ -41,7 +69,7 @@ class GraphragApiLibrary:
     def verify_hams_metrics(self) -> str:
         """Verifies that the HaMS /hams/metrics endpoint returns non-empty Prometheus metrics."""
         url = f"{self.hams_base_url}/hams/metrics"
-        resp = requests.get(url, timeout=10)
+        resp = self.session.get(url, timeout=10)
         if resp.status_code != 200 or not resp.text.strip():
             raise AssertionError(
                 f"HaMS metrics check failed at {url}: status={resp.status_code}"
@@ -51,7 +79,7 @@ class GraphragApiLibrary:
     def get_hello_endpoint(self) -> str:
         """Calls GET /hello on the running Graphrag Axum service."""
         url = f"{self.be_base_url}/hello"
-        resp = requests.get(url, timeout=10)
+        resp = self.session.get(url, timeout=10)
         if resp.status_code != 200:
             raise AssertionError(
                 f"GET /hello failed at {url}: status={resp.status_code}, body={resp.text}"
@@ -62,7 +90,7 @@ class GraphragApiLibrary:
         """Calls a specific path on the running Graphrag Axum service and asserts the status."""
         path_clean = "/" + path.lstrip("/")
         url = f"{self.be_base_url}{path_clean}"
-        resp = requests.get(url, timeout=10)
+        resp = self.session.get(url, timeout=10)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"GET {url} expected status {expected_status}, got {resp.status_code}: {resp.text}"
@@ -80,7 +108,7 @@ class GraphragApiLibrary:
         filename = os.path.basename(file_path)
         url = f"{self.api_base_url}/ingest"
         payload = {"filename": filename, "content": content}
-        resp = requests.post(url, json=payload, timeout=120)
+        resp = self.session.post(url, json=payload, timeout=120)
         if resp.status_code not in (200, 201):
             raise AssertionError(
                 f"Failed to ingest markdown file {filename} at {url}: status={resp.status_code}, body={resp.text}"
@@ -106,7 +134,7 @@ class GraphragApiLibrary:
     def ask_graphrag_question(self, question: str) -> Dict[str, Any]:
         """Sends a natural-language question to POST /query and returns {'answer': ..., 'contexts': [...]}."""
         url = f"{self.api_base_url}/query"
-        resp = requests.post(url, json={"question": question}, timeout=120)
+        resp = self.session.post(url, json={"question": question}, timeout=120)
         if resp.status_code != 200:
             raise AssertionError(
                 f"POST /query failed at {url}: status={resp.status_code}, body={resp.text}"
@@ -124,7 +152,7 @@ class GraphragApiLibrary:
             doc_id = self.ingested_document_ids.pop()
             url = f"{self.api_base_url}/documents/{doc_id}"
             try:
-                requests.delete(url, timeout=15)
+                self.session.delete(url, timeout=15)
             except requests.RequestException:
                 pass
 
@@ -143,7 +171,7 @@ class GraphragApiLibrary:
         params = {"limit": limit, "offset": offset}
         if query:
             params["q"] = query
-        resp = requests.get(f"{self.api_base_url}/documents", params=params, timeout=15)
+        resp = self.session.get(f"{self.api_base_url}/documents", params=params, timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"GET /documents expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -152,7 +180,7 @@ class GraphragApiLibrary:
 
     def read_document(self, doc_id: str, expected_status: int = 200) -> Dict[str, Any]:
         """Calls GET /documents/{id}."""
-        resp = requests.get(f"{self.api_base_url}/documents/{doc_id}", timeout=15)
+        resp = self.session.get(f"{self.api_base_url}/documents/{doc_id}", timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"GET /documents/{doc_id} expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -173,7 +201,7 @@ class GraphragApiLibrary:
             payload["content"] = content
         if filename is not None:
             payload["filename"] = filename
-        resp = requests.put(f"{self.api_base_url}/documents/{doc_id}", json=payload, timeout=60)
+        resp = self.session.put(f"{self.api_base_url}/documents/{doc_id}", json=payload, timeout=60)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"PUT /documents/{doc_id} expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -183,7 +211,7 @@ class GraphragApiLibrary:
     def add_document(self, filename: str, content: str, expected_status: int = 201) -> Dict[str, Any]:
         """Calls POST /documents."""
         payload = {"filename": filename, "content": content}
-        resp = requests.post(f"{self.api_base_url}/documents", json=payload, timeout=60)
+        resp = self.session.post(f"{self.api_base_url}/documents", json=payload, timeout=60)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"POST /documents expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -195,7 +223,7 @@ class GraphragApiLibrary:
 
     def delete_document(self, doc_id: str, expected_status: int = 204) -> None:
         """Calls DELETE /documents/{id}."""
-        resp = requests.delete(f"{self.api_base_url}/documents/{doc_id}", timeout=15)
+        resp = self.session.delete(f"{self.api_base_url}/documents/{doc_id}", timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"DELETE /documents/{doc_id} expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -228,7 +256,7 @@ class GraphragApiLibrary:
             params["q"] = query
         if semantic_query:
             params["semantic_query"] = semantic_query
-        resp = requests.get(f"{self.api_base_url}/nodes", params=params, timeout=15)
+        resp = self.session.get(f"{self.api_base_url}/nodes", params=params, timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"GET /nodes expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -237,7 +265,7 @@ class GraphragApiLibrary:
 
     def read_node(self, node_id: str, expected_status: int = 200) -> Dict[str, Any]:
         """Calls GET /nodes/{id}."""
-        resp = requests.get(f"{self.api_base_url}/nodes/{node_id}", timeout=15)
+        resp = self.session.get(f"{self.api_base_url}/nodes/{node_id}", timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"GET /nodes/{node_id} expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -262,7 +290,7 @@ class GraphragApiLibrary:
             "document_id": document_id,
             "embedding": [],
         }
-        resp = requests.post(f"{self.api_base_url}/nodes", json=payload, timeout=15)
+        resp = self.session.post(f"{self.api_base_url}/nodes", json=payload, timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"POST /nodes expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -288,7 +316,7 @@ class GraphragApiLibrary:
             payload["layer"] = layer
         if document_id is not None:
             payload["document_id"] = document_id
-        resp = requests.put(f"{self.api_base_url}/nodes/{node_id}", json=payload, timeout=15)
+        resp = self.session.put(f"{self.api_base_url}/nodes/{node_id}", json=payload, timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"PUT /nodes/{node_id} expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -297,7 +325,7 @@ class GraphragApiLibrary:
 
     def delete_node(self, node_id: str, expected_status: int = 204) -> None:
         """Calls DELETE /nodes/{id}."""
-        resp = requests.delete(f"{self.api_base_url}/nodes/{node_id}", timeout=15)
+        resp = self.session.delete(f"{self.api_base_url}/nodes/{node_id}", timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"DELETE /nodes/{node_id} expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -327,7 +355,7 @@ class GraphragApiLibrary:
             params["target"] = target
         if document_id:
             params["document_id"] = document_id
-        resp = requests.get(f"{self.api_base_url}/edges", params=params, timeout=15)
+        resp = self.session.get(f"{self.api_base_url}/edges", params=params, timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"GET /edges expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -338,7 +366,7 @@ class GraphragApiLibrary:
         self, source: str, predicate: str, target: str, expected_status: int = 200
     ) -> Dict[str, Any]:
         """Calls GET /edges/{source}/{predicate}/{target}."""
-        resp = requests.get(
+        resp = self.session.get(
             f"{self.api_base_url}/edges/{source}/{predicate}/{target}", timeout=15
         )
         if resp.status_code != expected_status:
@@ -364,7 +392,7 @@ class GraphragApiLibrary:
             "document_id": document_id,
             "auto_create_nodes": auto_create_nodes,
         }
-        resp = requests.post(f"{self.api_base_url}/edges", json=payload, timeout=15)
+        resp = self.session.post(f"{self.api_base_url}/edges", json=payload, timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"POST /edges expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -389,7 +417,7 @@ class GraphragApiLibrary:
             payload["target"] = new_target
         if document_id is not None:
             payload["document_id"] = document_id
-        resp = requests.put(
+        resp = self.session.put(
             f"{self.api_base_url}/edges/{source}/{predicate}/{target}",
             json=payload,
             timeout=15,
@@ -404,7 +432,7 @@ class GraphragApiLibrary:
         self, source: str, predicate: str, target: str, expected_status: int = 204
     ) -> None:
         """Calls DELETE /edges/{source}/{predicate}/{target}."""
-        resp = requests.delete(
+        resp = self.session.delete(
             f"{self.api_base_url}/edges/{source}/{predicate}/{target}", timeout=15
         )
         if resp.status_code != expected_status:
@@ -430,7 +458,7 @@ class GraphragApiLibrary:
             params["q"] = query
         if member:
             params["member"] = member
-        resp = requests.get(f"{self.api_base_url}/communities", params=params, timeout=15)
+        resp = self.session.get(f"{self.api_base_url}/communities", params=params, timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"GET /communities expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -439,7 +467,7 @@ class GraphragApiLibrary:
 
     def read_community(self, comm_id: str, expected_status: int = 200) -> Dict[str, Any]:
         """Calls GET /communities/{id}."""
-        resp = requests.get(f"{self.api_base_url}/communities/{comm_id}", timeout=15)
+        resp = self.session.get(f"{self.api_base_url}/communities/{comm_id}", timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"GET /communities/{comm_id} expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -451,7 +479,7 @@ class GraphragApiLibrary:
     ) -> Any:
         """Calls PUT /communities/{id}."""
         payload = {"description": description}
-        resp = requests.put(
+        resp = self.session.put(
             f"{self.api_base_url}/communities/{comm_id}", json=payload, timeout=15
         )
         if resp.status_code != expected_status:
@@ -462,7 +490,7 @@ class GraphragApiLibrary:
 
     def rebuild_communities(self, expected_status: int = 200) -> Any:
         """Calls POST /communities/rebuild."""
-        resp = requests.post(f"{self.api_base_url}/communities/rebuild", timeout=30)
+        resp = self.session.post(f"{self.api_base_url}/communities/rebuild", timeout=30)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"POST /communities/rebuild expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -471,7 +499,7 @@ class GraphragApiLibrary:
 
     def delete_community(self, comm_id: str, expected_status: int = 204) -> None:
         """Calls DELETE /communities/{id}."""
-        resp = requests.delete(f"{self.api_base_url}/communities/{comm_id}", timeout=15)
+        resp = self.session.delete(f"{self.api_base_url}/communities/{comm_id}", timeout=15)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"DELETE /communities/{comm_id} expected {expected_status}, got {resp.status_code}: {resp.text}"
@@ -482,7 +510,7 @@ class GraphragApiLibrary:
     ) -> Any:
         """Sends a JSON-RPC 2.0 request payload to an MCP endpoint (/api/v1/mcp or /mcp)."""
         url = f"{self.api_base_url}{endpoint}"
-        resp = requests.post(url, json=payload, timeout=30)
+        resp = self.session.post(url, json=payload, timeout=30)
         if resp.status_code != expected_status:
             raise AssertionError(
                 f"POST {endpoint} expected {expected_status}, got {resp.status_code}: {resp.text}"

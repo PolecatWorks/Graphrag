@@ -108,11 +108,64 @@ spec:
 
 ---
 kind: Deploy
+type: kubernetes
+name: mock-jwks
+description: "Deploy lightweight mock JWKS server for integration tests"
+spec:
+  manifests:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: mock-jwks-config
+      data:
+        jwks.json: |
+          {"keys": [{"kty": "RSA", "use": "sig", "alg": "RS256", "kid": "test-key-1", "n": "rNHTWlN9v3nCvJ1k48OWAJYUD6qfI_aHd7GKRp3U2aEsN2tbdI25zO32YpXl8g0s1PPHAbNi5mCih6FEz3wLJA8k2b7wEmfH3p0heov75LpSpRA1IkGWcTYiSvqMSc2DmiWMjQKdeY_48P_R9W20wmA0qrMb9Qa1QHMitDaHk6lBkA6yL5dhLriy2qgRyVF-gnDzuXJ_2w9hAND5mVj3PbIzujlz1F6pf7XSgcUGVgj1y_YquUM_eviCu-1eG4or_YcSwmfKcZ_vr8lTmzbB0aNuh1lyA4mQJBn1Ma6BnMSBbCEfpYTgs59CHdbsaHeSxjN8aj7YqWMfqhqGZBu7mw", "e": "AQAB"}]}
+    - apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: mock-jwks
+      spec:
+        replicas: 1
+        selector:
+          matchLabels:
+            app: mock-jwks
+        template:
+          metadata:
+            labels:
+              app: mock-jwks
+          spec:
+            containers:
+              - name: mock-jwks
+                image: python:3.12-alpine
+                command: ["python3", "-m", "http.server", "8080", "--directory", "/jwks"]
+                ports:
+                  - containerPort: 8080
+                volumeMounts:
+                  - name: jwks-vol
+                    mountPath: /jwks
+            volumes:
+              - name: jwks-vol
+                configMap:
+                  name: mock-jwks-config
+    - apiVersion: v1
+      kind: Service
+      metadata:
+        name: mock-jwks
+      spec:
+        ports:
+          - port: 8080
+            targetPort: 8080
+        selector:
+          app: mock-jwks
+
+---
+kind: Deploy
 type: helm
 name: graphrag
 description: "Deploy GraphRAG-RS Rust backend service"
 dependencies:
   - deploy.postgres-test
+  - deploy.mock-jwks
   - deploy.ghcr-external-secret
   - build.get-be-sha
 source:
@@ -129,6 +182,12 @@ spec:
       - name: ghcr-secret
     config:
       api_prefix: "/api/graphrag/v1"
+      auth:
+        issuer_url: "http://mock-jwks:8080"
+        jwks_url: "http://mock-jwks:8080/jwks.json"
+        expected_audience: "graphrag"
+        client_id: "graphrag-client"
+        jwks_cache_ttl_seconds: 300
       database:
         url: "postgres://postgres:postgres@postgres-test:5432/graphrag"
         pool_size: 10
