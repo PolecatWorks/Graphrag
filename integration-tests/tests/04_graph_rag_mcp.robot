@@ -16,19 +16,19 @@ MCP Protocol Handshake and Discovery
     [Tags]    mcp    handshake
 
     # 1. Initialize
-    ${init_resp}=    Mcp Initialize    endpoint=/api/v1/mcp
+    ${init_resp}=    Mcp Initialize    endpoint=/api/graphrag/v1/mcp
     Should Be Equal As Strings    ${init_resp}[protocolVersion]    2024-11-05
     Should Be Equal As Strings    ${init_resp}[serverInfo][name]    graphrag-mcp
 
     # 2. Notifications Initialized (204 No Content)
-    Mcp Notify Initialized    endpoint=/api/v1/mcp
+    Mcp Notify Initialized    endpoint=/api/graphrag/v1/mcp
 
     # 3. Ping
-    ${ping_resp}=    Mcp Ping    endpoint=/api/v1/mcp
+    ${ping_resp}=    Mcp Ping    endpoint=/api/graphrag/v1/mcp
     Should Be Empty    ${ping_resp}
 
     # 4. Tools List
-    ${tools}=    Mcp List Tools    endpoint=/api/v1/mcp
+    ${tools}=    Mcp List Tools    endpoint=/api/graphrag/v1/mcp
     Length Should Be    ${tools}    28
 
     # Verify key tool schemas exist
