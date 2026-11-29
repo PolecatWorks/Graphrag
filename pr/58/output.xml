@@ -1,353 +1,1771 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<robot generator="Robot 7.5.1 (Python 3.14.10 on linux)" generated="2026-11-29T18:42:09.172353" rpa="false" schemaversion="5">
+<robot generator="Robot 7.5.1 (Python 3.14.10 on linux)" generated="2026-11-29T20:54:31.950942" rpa="false" schemaversion="5">
 <suite id="s1" name="Robot-Tests" source="/tmp/robot-tests">
 <suite id="s1-s1" name="Tests" source="/tmp/robot-tests/tests">
 <suite id="s1-s1-s1" name="01 Health And Foundation" source="/tmp/robot-tests/tests/01_health_and_foundation.robot">
 <test id="s1-s1-s1-t1" name="Verify HaMS Liveness Probe" line="10">
 <kw name="Verify Hams Liveness" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:42:10.564867" level="DEBUG">Starting new HTTP connection (1): 10.244.4.95:8079</msg>
-<msg time="2026-11-29T18:42:10.568267" level="DEBUG">http://10.244.4.95:8079 "GET /hams/alive HTTP/1.1" 200 29</msg>
+<msg time="2026-11-29T20:54:33.343504" level="DEBUG">Starting new HTTP connection (1): 10.244.4.100:8079</msg>
+<msg time="2026-11-29T20:54:33.346858" level="DEBUG">http://10.244.4.100:8079 "GET /hams/alive HTTP/1.1" 200 29</msg>
 <doc>Verifies that the HaMS /hams/alive endpoint returns HTTP 200.</doc>
-<status status="PASS" start="2026-11-29T18:42:10.171107" elapsed="0.398277"/>
+<status status="PASS" start="2026-11-29T20:54:32.944548" elapsed="0.403371"/>
 </kw>
 <doc>Confirms the HaMS /health/live probe returns HTTP 200 OK.</doc>
 <tag>hams</tag>
 <tag>health</tag>
-<status status="PASS" start="2026-11-29T18:42:10.167401" elapsed="0.402499"/>
+<status status="PASS" start="2026-11-29T20:54:32.939617" elapsed="0.408788"/>
 </test>
 <test id="s1-s1-s1-t2" name="Verify HaMS Readiness Probe" line="15">
 <kw name="Verify Hams Readiness" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:42:10.578565" level="DEBUG">http://10.244.4.95:8079 "GET /hams/ready HTTP/1.1" 200 29</msg>
+<msg time="2026-11-29T20:54:33.355983" level="DEBUG">http://10.244.4.100:8079 "GET /hams/ready HTTP/1.1" 200 29</msg>
 <doc>Verifies that the HaMS /hams/ready endpoint returns HTTP 200.</doc>
-<status status="PASS" start="2026-11-29T18:42:10.573675" elapsed="0.005816"/>
+<status status="PASS" start="2026-11-29T20:54:33.351695" elapsed="0.005174"/>
 </kw>
 <doc>Confirms the HaMS /health/ready probe returns HTTP 200 OK after DB and LLM client initialization.</doc>
 <tag>hams</tag>
 <tag>health</tag>
-<status status="PASS" start="2026-11-29T18:42:10.570976" elapsed="0.008988"/>
+<status status="PASS" start="2026-11-29T20:54:33.349356" elapsed="0.008036"/>
 </test>
 <test id="s1-s1-s1-t3" name="Verify HaMS Prometheus Metrics Exposure" line="20">
 <kw name="Verify Hams Metrics" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:42:10.586318" level="DEBUG">http://10.244.4.95:8079 "GET /hams/metrics HTTP/1.1" 200 21</msg>
-<msg time="2026-11-29T18:42:10.587323" level="INFO">${metrics} = No metrics registered</msg>
+<msg time="2026-11-29T20:54:33.363802" level="DEBUG">http://10.244.4.100:8079 "GET /hams/metrics HTTP/1.1" 200 21</msg>
+<msg time="2026-11-29T20:54:33.364756" level="INFO">${metrics} = No metrics registered</msg>
 <var>${metrics}</var>
 <doc>Verifies that the HaMS /hams/metrics endpoint returns non-empty Prometheus metrics.</doc>
-<status status="PASS" start="2026-11-29T18:42:10.582521" elapsed="0.004909"/>
+<status status="PASS" start="2026-11-29T20:54:33.360126" elapsed="0.004753"/>
 </kw>
 <kw name="Should Not Be Empty" owner="BuiltIn">
-<msg time="2026-11-29T18:42:10.589497" level="INFO">Length is 21.</msg>
+<msg time="2026-11-29T20:54:33.367167" level="INFO">Length is 21.</msg>
 <arg>${metrics}</arg>
 <doc>Verifies that the given item is not empty.</doc>
-<status status="PASS" start="2026-11-29T18:42:10.587836" elapsed="0.001877"/>
+<status status="PASS" start="2026-11-29T20:54:33.365425" elapsed="0.001952"/>
 </kw>
 <doc>Confirms the HaMS /metrics endpoint exposes Prometheus telemetry.</doc>
 <tag>hams</tag>
 <tag>metrics</tag>
-<status status="PASS" start="2026-11-29T18:42:10.580954" elapsed="0.009142"/>
+<status status="PASS" start="2026-11-29T20:54:33.358290" elapsed="0.009474"/>
 </test>
 <test id="s1-s1-s1-t4" name="Verify Axum Hello Endpoint" line="26">
 <kw name="Get Hello Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:42:10.594839" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T18:42:10.600552" level="DEBUG">http://graphrag:80 "GET /hello HTTP/1.1" 200 13</msg>
-<msg time="2026-11-29T18:42:10.601575" level="INFO">${body} = Hello, World!</msg>
+<msg time="2026-11-29T20:54:33.372525" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T20:54:33.378561" level="DEBUG">http://graphrag:80 "GET /hello HTTP/1.1" 200 13</msg>
+<msg time="2026-11-29T20:54:33.379715" level="INFO">${body} = Hello, World!</msg>
 <var>${body}</var>
 <doc>Calls GET /hello on the running Graphrag Axum service.</doc>
-<status status="PASS" start="2026-11-29T18:42:10.592452" elapsed="0.009234"/>
+<status status="PASS" start="2026-11-29T20:54:33.370200" elapsed="0.009651"/>
 </kw>
 <kw name="Should Be Equal As Strings" owner="BuiltIn">
-<msg time="2026-11-29T18:42:10.603168" level="DEBUG">Argument types are:
+<msg time="2026-11-29T20:54:33.381766" level="DEBUG">Argument types are:
 &lt;class 'str'&gt;
 &lt;class 'str'&gt;</msg>
 <arg>${body}</arg>
 <arg>Hello, World!</arg>
 <doc>Fails if objects are unequal after converting them to strings.</doc>
-<status status="PASS" start="2026-11-29T18:42:10.602131" elapsed="0.001266"/>
+<status status="PASS" start="2026-11-29T20:54:33.380389" elapsed="0.001656"/>
 </kw>
 <doc>Confirms the primary Axum HTTP router responds on GET /hello.</doc>
 <tag>api</tag>
 <tag>foundation</tag>
-<status status="PASS" start="2026-11-29T18:42:10.590832" elapsed="0.012936"/>
+<status status="PASS" start="2026-11-29T20:54:33.368487" elapsed="0.013983"/>
 </test>
 <test id="s1-s1-s1-t5" name="Verify Axum Configured Prefix Hello Endpoint" line="32">
 <kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:42:10.610986" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/hello HTTP/1.1" 200 13</msg>
-<msg time="2026-11-29T18:42:10.611976" level="INFO">${response} = Hello, World!</msg>
+<msg time="2026-11-29T20:54:33.391236" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/hello HTTP/1.1" 200 13</msg>
+<msg time="2026-11-29T20:54:33.392872" level="INFO">${response} = Hello, World!</msg>
 <var>${response}</var>
 <arg>/api/graphrag/v1/hello</arg>
 <arg>expected_status=200</arg>
 <doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
-<status status="PASS" start="2026-11-29T18:42:10.606863" elapsed="0.005216"/>
+<status status="PASS" start="2026-11-29T20:54:33.385659" elapsed="0.007361"/>
 </kw>
 <kw name="Should Be Equal As Strings" owner="BuiltIn">
-<msg time="2026-11-29T18:42:10.613665" level="DEBUG">Argument types are:
+<msg time="2026-11-29T20:54:33.394878" level="DEBUG">Argument types are:
 &lt;class 'str'&gt;
 &lt;class 'str'&gt;</msg>
 <arg>${response}</arg>
 <arg>Hello, World!</arg>
 <doc>Fails if objects are unequal after converting them to strings.</doc>
-<status status="PASS" start="2026-11-29T18:42:10.612557" elapsed="0.001371"/>
+<status status="PASS" start="2026-11-29T20:54:33.393664" elapsed="0.001510"/>
 </kw>
 <doc>Confirms the primary Axum HTTP router responds on GET /api/graphrag/v1/hello.</doc>
 <tag>api</tag>
 <tag>positive</tag>
 <tag>prefix</tag>
-<status status="PASS" start="2026-11-29T18:42:10.604524" elapsed="0.009768"/>
+<status status="PASS" start="2026-11-29T20:54:33.383311" elapsed="0.012281"/>
 </test>
 <test id="s1-s1-s1-t6" name="Verify Axum Negative: Unknown Prefix Returns 404" line="38">
 <kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:42:10.621104" level="DEBUG">http://graphrag:80 "GET /api/unknown-service/v1/hello HTTP/1.1" 404 0</msg>
-<msg time="2026-11-29T18:42:10.622020" level="INFO">${response} = </msg>
+<msg time="2026-11-29T20:54:33.403055" level="DEBUG">http://graphrag:80 "GET /api/unknown-service/v1/hello HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T20:54:33.404071" level="INFO">${response} = </msg>
 <var>${response}</var>
 <arg>/api/unknown-service/v1/hello</arg>
 <arg>expected_status=404</arg>
 <doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
-<status status="PASS" start="2026-11-29T18:42:10.617484" elapsed="0.004636"/>
+<status status="PASS" start="2026-11-29T20:54:33.398536" elapsed="0.005652"/>
 </kw>
 <doc>Confirms that requests to non-existent API prefixes return HTTP 404.</doc>
 <tag>api</tag>
 <tag>negative</tag>
 <tag>prefix</tag>
-<status status="PASS" start="2026-11-29T18:42:10.615038" elapsed="0.007681"/>
+<status status="PASS" start="2026-11-29T20:54:33.396464" elapsed="0.008553"/>
 </test>
 <test id="s1-s1-s1-t7" name="Verify Axum Negative: Incomplete Prefix Path Returns 404" line="43">
 <kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
-<msg time="2026-11-29T18:42:10.629088" level="DEBUG">http://graphrag:80 "GET /api/graphrag/hello HTTP/1.1" 404 0</msg>
-<msg time="2026-11-29T18:42:10.630393" level="INFO">${response} = </msg>
+<msg time="2026-11-29T20:54:33.412838" level="DEBUG">http://graphrag:80 "GET /api/graphrag/hello HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T20:54:33.414474" level="INFO">${response} = </msg>
 <var>${response}</var>
 <arg>/api/graphrag/hello</arg>
 <arg>expected_status=404</arg>
 <doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
-<status status="PASS" start="2026-11-29T18:42:10.625574" elapsed="0.004936"/>
+<status status="PASS" start="2026-11-29T20:54:33.408226" elapsed="0.006391"/>
 </kw>
 <doc>Confirms that requests with missing path segments return HTTP 404.</doc>
 <tag>api</tag>
 <tag>negative</tag>
 <tag>prefix</tag>
-<status status="PASS" start="2026-11-29T18:42:10.623596" elapsed="0.007335"/>
+<status status="PASS" start="2026-11-29T20:54:33.406165" elapsed="0.008868"/>
 </test>
 <doc>Verifies HaMS sidecar health/metrics probes and foundational Axum endpoints on a running Graphrag instance.</doc>
-<status status="PASS" start="2026-11-29T18:42:09.369793" elapsed="1.262843"/>
+<status status="PASS" start="2026-11-29T20:54:32.133213" elapsed="1.283580"/>
 </suite>
 <suite id="s1-s1-s2" name="02 Graph Rag Baseline" source="/tmp/robot-tests/tests/02_graph_rag_baseline.robot">
 <kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
-<msg time="2026-11-29T18:42:11.060511" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T18:42:11.072539" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 403 67</msg>
-<msg time="2026-11-29T18:42:11.073792" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
-<msg time="2026-11-29T18:42:11.078284" level="DEBUG">Traceback (most recent call last):
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 131, in load_baseline_markdown_directory
-    results.append(self.load_markdown_file(path))
-                   ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 113, in load_markdown_file
-    raise AssertionError(
-        f"Failed to ingest markdown file {filename} at {url}: status={resp.status_code}, body={resp.text}"
-    )
-AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
+<msg time="2026-11-29T20:54:33.841693" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T20:54:33.976966" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 101</msg>
+<msg time="2026-11-29T20:54:34.169439" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 101</msg>
+<msg time="2026-11-29T20:54:34.426554" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 98</msg>
+<msg time="2026-11-29T20:54:34.851627" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 102</msg>
+<msg time="2026-11-29T20:54:35.312673" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 101</msg>
 <arg>${BASELINE_DATA_DIR}</arg>
 <doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
-<status status="FAIL" start="2026-11-29T18:42:10.658338" elapsed="0.420350">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:33.451259" elapsed="1.863268"/>
 </kw>
 <test id="s1-s1-s2-t1" name="Single-Hop Query: Apollo 11 Command Module Pilot" line="16">
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-11-29T20:54:35.321823" level="INFO">${question} = Who flew the Apollo 11 command module Columbia in lunar orbit while Neil Armstrong and Buzz Aldrin landed on the Moon?</msg>
+<var>${question}</var>
+<arg>Who flew the Apollo 11 command module Columbia in lunar orbit while Neil Armstrong and Buzz Aldrin landed on the Moon?</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.318823" elapsed="0.003202"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-11-29T20:54:35.324768" level="INFO">${reference} = Michael Collins flew the Apollo 11 command module Columbia in lunar orbit while Neil Armstrong and Buzz Aldrin landed on the Moon.</msg>
+<var>${reference}</var>
+<arg>Michael Collins flew the Apollo 11 command module Columbia in lunar orbit while Neil Armstrong and Buzz Aldrin landed on the Moon.</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.322854" elapsed="0.002128"/>
+</kw>
+<kw name="Ask Graphrag Question" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:35.355537" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/query HTTP/1.1" 200 50079</msg>
+<msg time="2026-11-29T20:54:35.363605" level="INFO">${result} = {'answer': "[Project Apollo] Kennedy's goal was accomplished on the Apollo 11 mission when astronauts Neil Armstrong and Buzz Aldrin landed their Apollo Lunar Module (LM) on July 20, 1969, and walked ...</msg>
+<var>${result}</var>
+<arg>${question}</arg>
+<doc>Sends a natural-language question to POST /query and returns {'answer': ..., 'contexts': [...]}.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.325866" elapsed="0.038084"/>
+</kw>
+<kw name="Evaluate Rag Response With Ragas" owner="RagasEvalLibrary">
+<msg time="2026-11-29T20:54:35.420205" level="INFO">Ragas library fallback scorer engaged (No module named 'langchain_openai')
+Ragas Evaluation Scores for question='Who flew the Apollo 11 command module Columbia in lunar orbit while Neil Armstrong and Buzz Aldrin landed on the Moon?': {'faithfulness': 1.0, 'factual_correctness': 1.0, 'response_relevancy': 1.0, 'context_recall': 1.0}</msg>
+<arg>question=${question}</arg>
+<arg>actual_answer=${result}[answer]</arg>
+<arg>retrieved_contexts=${result}[contexts]</arg>
+<arg>reference_answer=${reference}</arg>
+<arg>min_faithfulness=0.70</arg>
+<arg>min_factual_correctness=0.70</arg>
+<doc>Grades an AI response from Graphrag using Ragas metrics and asserts minimum thresholds.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.364749" elapsed="0.055799"/>
+</kw>
 <doc>Verifies Graphrag accurately answers who piloted the Command Module Columbia and remained in lunar orbit.</doc>
 <tag>graphrag</tag>
 <tag>ragas</tag>
 <tag>single-hop</tag>
-<status status="FAIL" start="2026-11-29T18:42:11.079126" elapsed="0.001920">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:35.315044" elapsed="0.106139"/>
 </test>
 <test id="s1-s1-s2-t2" name="Multi-Hop Query: Presidential Goal Fulfilled By Apollo 11 Crew" line="30">
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-11-29T20:54:35.427191" level="INFO">${question} = Which US President proposed the national goal in May 1961 that was accomplished on July 20, 1969 by Neil Armstrong and Buzz Aldrin, and what university did the Lunar Module Eagle pilot earn his doctor...</msg>
+<var>${question}</var>
+<arg>Which US President proposed the national goal in May 1961 that was accomplished on July 20, 1969 by Neil Armstrong and Buzz Aldrin, and what university did the Lunar Module Eagle pilot earn his doctorate from?</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.424990" elapsed="0.002373"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-11-29T20:54:35.429517" level="INFO">${reference} = President John F. Kennedy proposed the national goal in May 1961 that was accomplished on July 20, 1969 by Neil Armstrong and Buzz Aldrin, and the Lunar Module Eagle pilot Buzz Aldrin earned his Docto...</msg>
+<var>${reference}</var>
+<arg>President John F. Kennedy proposed the national goal in May 1961 that was accomplished on July 20, 1969 by Neil Armstrong and Buzz Aldrin, and the Lunar Module Eagle pilot Buzz Aldrin earned his Doctor of Science doctorate from the Massachusetts Institute of Technology (MIT).</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.428003" elapsed="0.001663"/>
+</kw>
+<kw name="Ask Graphrag Question" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:35.443330" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/query HTTP/1.1" 200 49843</msg>
+<msg time="2026-11-29T20:54:35.452307" level="INFO">${result} = {'answer': '[Project Apollo] Kennedy\'s goal was accomplished on the Apollo 11 mission when astronauts Neil Armstrong and Buzz Aldrin landed their Apollo Lunar Module (LM) on July 20, 1969, and walked...</msg>
+<var>${result}</var>
+<arg>${question}</arg>
+<doc>Sends a natural-language question to POST /query and returns {'answer': ..., 'contexts': [...]}.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.430197" elapsed="0.022419"/>
+</kw>
+<kw name="Evaluate Rag Response With Ragas" owner="RagasEvalLibrary">
+<msg time="2026-11-29T20:54:35.501479" level="INFO">Ragas library fallback scorer engaged (No module named 'langchain_openai')
+Ragas Evaluation Scores for question='Which US President proposed the national goal in May 1961 that was accomplished on July 20, 1969 by Neil Armstrong and Buzz Aldrin, and what university did the Lunar Module Eagle pilot earn his doctorate from?': {'faithfulness': 1.0, 'factual_correctness': 1.0, 'response_relevancy': 1.0, 'context_recall': 1.0}</msg>
+<arg>question=${question}</arg>
+<arg>actual_answer=${result}[answer]</arg>
+<arg>retrieved_contexts=${result}[contexts]</arg>
+<arg>reference_answer=${reference}</arg>
+<arg>min_faithfulness=0.70</arg>
+<arg>min_factual_correctness=0.70</arg>
+<doc>Grades an AI response from Graphrag using Ragas metrics and asserts minimum thresholds.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.453924" elapsed="0.047891"/>
+</kw>
 <doc>Traverses across Project Apollo, JFK, and the Apollo 11 crew to verify multi-hop synthesis.</doc>
 <tag>graphrag</tag>
 <tag>multi-hop</tag>
 <tag>ragas</tag>
-<status status="FAIL" start="2026-11-29T18:42:11.082271" elapsed="0.002141">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:35.422351" elapsed="0.080001"/>
 </test>
 <test id="s1-s1-s2-t3" name="Multi-Hop Query: West Point Graduates On Apollo 11" line="44">
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-11-29T20:54:35.506947" level="INFO">${question} = Which Apollo 11 astronauts graduated from the United States Military Academy at West Point, and in what years did they graduate?</msg>
+<var>${question}</var>
+<arg>Which Apollo 11 astronauts graduated from the United States Military Academy at West Point, and in what years did they graduate?</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.505332" elapsed="0.001803"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-11-29T20:54:35.509761" level="INFO">${reference} = Buzz Aldrin and Michael Collins both graduated from the United States Military Academy at West Point; Buzz Aldrin graduated in 1951 and Michael Collins graduated in 1952.</msg>
+<var>${reference}</var>
+<arg>Buzz Aldrin and Michael Collins both graduated from the United States Military Academy at West Point; Buzz Aldrin graduated in 1951 and Michael Collins graduated in 1952.</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.507885" elapsed="0.002068"/>
+</kw>
+<kw name="Ask Graphrag Question" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:35.525743" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/query HTTP/1.1" 200 49721</msg>
+<msg time="2026-11-29T20:54:35.530050" level="INFO">${result} = {'answer': "After graduating from the United States Military Academy at West Point in 1951, he was commissioned into the United States Air Force and flew 66 combat missions in the Korean War. [Project...</msg>
+<var>${result}</var>
+<arg>${question}</arg>
+<doc>Sends a natural-language question to POST /query and returns {'answer': ..., 'contexts': [...]}.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.510554" elapsed="0.019816"/>
+</kw>
+<kw name="Evaluate Rag Response With Ragas" owner="RagasEvalLibrary">
+<msg time="2026-11-29T20:54:35.564502" level="INFO">Ragas library fallback scorer engaged (No module named 'langchain_openai')
+Ragas Evaluation Scores for question='Which Apollo 11 astronauts graduated from the United States Military Academy at West Point, and in what years did they graduate?': {'faithfulness': 1.0, 'factual_correctness': 1.0, 'response_relevancy': 1.0, 'context_recall': 1.0}</msg>
+<arg>question=${question}</arg>
+<arg>actual_answer=${result}[answer]</arg>
+<arg>retrieved_contexts=${result}[contexts]</arg>
+<arg>reference_answer=${reference}</arg>
+<arg>min_faithfulness=0.70</arg>
+<arg>min_factual_correctness=0.70</arg>
+<doc>Grades an AI response from Graphrag using Ragas metrics and asserts minimum thresholds.</doc>
+<status status="PASS" start="2026-11-29T20:54:35.530936" elapsed="0.033880"/>
+</kw>
 <doc>Synthesizes biographical facts across Buzz Aldrin and Michael Collins markdown documents.</doc>
 <tag>graphrag</tag>
 <tag>multi-hop</tag>
 <tag>ragas</tag>
-<status status="FAIL" start="2026-11-29T18:42:11.085505" elapsed="0.001555">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:35.503288" elapsed="0.062317"/>
 </test>
 <kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
+<msg time="2026-11-29T20:54:35.581793" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/05_john_f_kennedy.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:35.595602" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/04_michael_collins.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:35.608667" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/03_buzz_aldrin.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:35.624312" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/02_neil_armstrong.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:35.638140" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/01_apollo_program.md HTTP/1.1" 204 0</msg>
 <doc>Deletes all documents ingested during the suite in [Teardown].</doc>
-<status status="PASS" start="2026-11-29T18:42:11.088717" elapsed="0.000388"/>
+<status status="PASS" start="2026-11-29T20:54:35.567802" elapsed="0.071660"/>
 </kw>
 <doc>Loads the baseline Apollo 11 markdown dataset into the running Graphrag API, executes single-hop and multi-hop queries, and evaluates AI responses using Ragas.</doc>
-<status status="FAIL" start="2026-11-29T18:42:10.636074" elapsed="0.453257">Suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:33.420469" elapsed="2.219350"/>
 </suite>
 <suite id="s1-s1-s3" name="03 Graph Rag Bread Api" source="/tmp/robot-tests/tests/03_graph_rag_bread_api.robot">
 <kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
-<msg time="2026-11-29T18:42:11.502463" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T18:42:11.509236" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 403 67</msg>
-<msg time="2026-11-29T18:42:11.510371" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
-<msg time="2026-11-29T18:42:11.512395" level="DEBUG">Traceback (most recent call last):
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 131, in load_baseline_markdown_directory
-    results.append(self.load_markdown_file(path))
-                   ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 113, in load_markdown_file
-    raise AssertionError(
-        f"Failed to ingest markdown file {filename} at {url}: status={resp.status_code}, body={resp.text}"
-    )
-AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
+<msg time="2026-11-29T20:54:36.048139" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T20:54:36.153264" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 101</msg>
+<msg time="2026-11-29T20:54:36.319758" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 101</msg>
+<msg time="2026-11-29T20:54:36.575407" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 98</msg>
+<msg time="2026-11-29T20:54:36.966979" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 102</msg>
+<msg time="2026-11-29T20:54:37.427846" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 101</msg>
 <arg>${BASELINE_DATA_DIR}</arg>
 <doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
-<status status="FAIL" start="2026-11-29T18:42:11.102347" elapsed="0.410247">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:35.661477" elapsed="1.768501"/>
 </kw>
 <test id="s1-s1-s3-t1" name="BREAD Operations: Documents Resource" line="16">
+<kw name="Browse Documents" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:37.442278" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/documents?limit=10&amp;offset=0 HTTP/1.1" 200 5575</msg>
+<msg time="2026-11-29T20:54:37.445521" level="INFO">${docs} = {'items': [{'id': '01_apollo_program.md', 'filename': '01_apollo_program.md', 'content': '# Project Apollo\n\nThe Apollo program, also known as Project Apollo, was the third United States human spacef...</msg>
+<var>${docs}</var>
+<arg>limit=10</arg>
+<doc>Calls GET /documents.</doc>
+<status status="PASS" start="2026-11-29T20:54:37.433280" elapsed="0.012529"/>
+</kw>
+<kw name="Should Be True" owner="BuiltIn">
+<arg>${docs}[total] &gt;= 5</arg>
+<doc>Fails if the given condition is not true.</doc>
+<status status="PASS" start="2026-11-29T20:54:37.447020" elapsed="0.003996"/>
+</kw>
+<kw name="Read Document" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:37.466510" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/documents/04_michael_collins.md HTTP/1.1" 200 5061</msg>
+<msg time="2026-11-29T20:54:37.470377" level="INFO">${doc_resp} = {'document': {'id': '04_michael_collins.md', 'filename': '04_michael_collins.md', 'content': '# Michael Collins (astronaut)\n\nMichael Collins (October 31, 1930 – April 28, 2021) was an American astro...</msg>
+<var>${doc_resp}</var>
+<arg>04_michael_collins.md</arg>
+<doc>Calls GET /documents/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:37.452092" elapsed="0.018723"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T20:54:37.473864" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${doc_resp}[document][id]</arg>
+<arg>04_michael_collins.md</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T20:54:37.472152" elapsed="0.002054"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${doc_resp}[document][content]</arg>
+<arg>Michael Collins</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:37.474934" elapsed="0.002079"/>
+</kw>
+<kw name="Add Document" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:37.959107" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/documents HTTP/1.1" 201 99</msg>
+<msg time="2026-11-29T20:54:37.960506" level="INFO">${add_resp} = {'document_id': 'temp_apollo_bread.md', 'chunks_processed': 1, 'nodes_extracted': 2, 'edges_extracted': 1}</msg>
+<var>${add_resp}</var>
+<arg>filename=temp_apollo_bread.md</arg>
+<arg>content=# Apollo Bread Test\n\nApollo Bread Test verifies document BREAD.</arg>
+<doc>Calls POST /documents.</doc>
+<status status="PASS" start="2026-11-29T20:54:37.477675" elapsed="0.482992"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T20:54:37.964714" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${add_resp}[document_id]</arg>
+<arg>temp_apollo_bread.md</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T20:54:37.962335" elapsed="0.003818"/>
+</kw>
+<kw name="Edit Document" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.321684" level="DEBUG">http://graphrag:80 "PUT /api/graphrag/v1/documents/temp_apollo_bread.md HTTP/1.1" 200 0</msg>
+<arg>doc_id=temp_apollo_bread.md</arg>
+<arg>content=# Apollo Bread Test Updated\n\nApollo Bread Test updated content.</arg>
+<doc>Calls PUT /documents/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:37.966874" elapsed="0.356335"/>
+</kw>
+<kw name="Read Document" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.339795" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/documents/temp_apollo_bread.md HTTP/1.1" 200 530</msg>
+<msg time="2026-11-29T20:54:38.342259" level="INFO">${read_updated} = {'document': {'id': 'temp_apollo_bread.md', 'filename': 'temp_apollo_bread.md', 'content': '# Apollo Bread Test Updated\n\nApollo Bread Test updated content.', 'updated_at': '2026-11-29 20:54:37.96817...</msg>
+<var>${read_updated}</var>
+<arg>temp_apollo_bread.md</arg>
+<doc>Calls GET /documents/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.324088" elapsed="0.018476"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${read_updated}[document][content]</arg>
+<arg>updated content</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.343817" elapsed="0.003295"/>
+</kw>
+<kw name="Delete Document" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.361790" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/temp_apollo_bread.md HTTP/1.1" 204 0</msg>
+<arg>temp_apollo_bread.md</arg>
+<doc>Calls DELETE /documents/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.348066" elapsed="0.015164"/>
+</kw>
+<kw name="Read Document" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.373454" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/documents/temp_apollo_bread.md HTTP/1.1" 404 52</msg>
+<arg>temp_apollo_bread.md</arg>
+<arg>expected_status=404</arg>
+<doc>Calls GET /documents/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.364043" elapsed="0.011555"/>
+</kw>
 <doc>Exercises Browse, Read, Edit, Add, Delete across /documents endpoints.</doc>
 <tag>bread</tag>
 <tag>documents</tag>
 <tag>graphrag</tag>
-<status status="FAIL" start="2026-11-29T18:42:11.512949" elapsed="0.001775">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:37.430488" elapsed="0.946075"/>
 </test>
 <test id="s1-s1-s3-t2" name="BREAD Operations: Nodes Resource" line="41">
+<kw name="Browse Nodes" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.395960" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/nodes?limit=10&amp;offset=0 HTTP/1.1" 200 7854</msg>
+<msg time="2026-11-29T20:54:38.400934" level="INFO">${nodes} = {'items': [{'id': 'aerospace_research_pilot_school', 'label': 'Entity', 'description': '[Michael Collins] He joined the United States Air Force, and flew F-86 Sabre fighters at Chambley-Bussières Air ...</msg>
+<var>${nodes}</var>
+<arg>limit=10</arg>
+<doc>Calls GET /nodes.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.384649" elapsed="0.016918"/>
+</kw>
+<kw name="Should Be True" owner="BuiltIn">
+<arg>${nodes}[total] &gt;= 1</arg>
+<doc>Fails if the given condition is not true.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.402819" elapsed="0.004317"/>
+</kw>
+<kw name="Read Node" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.422928" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/nodes/michael_collins HTTP/1.1" 200 4986</msg>
+<msg time="2026-11-29T20:54:38.425843" level="INFO">${node} = {'incoming_edges': [{'predicate': 'SUMMARIZES', 'source_id': 'community_1'}, {'predicate': 'MENTIONS', 'source_id': 'project_apollo'}, {'predicate': 'MENTIONS', 'source_id': 'neil_armstrong'}], 'node'...</msg>
+<var>${node}</var>
+<arg>michael_collins</arg>
+<doc>Calls GET /nodes/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.408237" elapsed="0.017894"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T20:54:38.429357" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${node}[node][id]</arg>
+<arg>michael_collins</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.427131" elapsed="0.002656"/>
+</kw>
+<kw name="Add Node" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.441230" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/nodes HTTP/1.1" 201 0</msg>
+<arg>node_id=gene_kranz</arg>
+<arg>label=FlightDirector</arg>
+<arg>description=Gene Kranz was the Apollo 11 lead flight director in Mission Control.</arg>
+<doc>Calls POST /nodes.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.430506" elapsed="0.012219"/>
+</kw>
+<kw name="Read Node" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.455244" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/nodes/gene_kranz HTTP/1.1" 200 774</msg>
+<msg time="2026-11-29T20:54:38.457296" level="INFO">${new_node} = {'incoming_edges': [], 'node': {'description': 'Gene Kranz was the Apollo 11 lead flight director in Mission Control.', 'document_id': None, 'embedding': [0.0, -0.21442300081253052, 0.0, -0.2144230008...</msg>
+<var>${new_node}</var>
+<arg>gene_kranz</arg>
+<doc>Calls GET /nodes/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.443596" elapsed="0.013924"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T20:54:38.460276" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${new_node}[node][label]</arg>
+<arg>FlightDirector</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.458387" elapsed="0.002252"/>
+</kw>
+<kw name="Edit Node" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.474474" level="DEBUG">http://graphrag:80 "PUT /api/graphrag/v1/nodes/gene_kranz HTTP/1.1" 200 0</msg>
+<arg>node_id=gene_kranz</arg>
+<arg>description=Gene Kranz served as NASA Flight Director for Gemini and Apollo missions.</arg>
+<doc>Calls PUT /nodes/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.461461" elapsed="0.015023"/>
+</kw>
+<kw name="Read Node" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.491913" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/nodes/gene_kranz HTTP/1.1" 200 797</msg>
+<msg time="2026-11-29T20:54:38.494608" level="INFO">${edited_node} = {'incoming_edges': [], 'node': {'description': 'Gene Kranz served as NASA Flight Director for Gemini and Apollo missions.', 'document_id': None, 'embedding': [0.0, -0.2156659960746765, 0.0, -0.2156659...</msg>
+<var>${edited_node}</var>
+<arg>gene_kranz</arg>
+<doc>Calls GET /nodes/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.477646" elapsed="0.017217"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${edited_node}[node][description]</arg>
+<arg>Gemini and Apollo missions</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.495848" elapsed="0.004323"/>
+</kw>
+<kw name="Delete Node" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.510239" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/nodes/gene_kranz HTTP/1.1" 204 0</msg>
+<arg>gene_kranz</arg>
+<doc>Calls DELETE /nodes/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.500919" elapsed="0.010102"/>
+</kw>
+<kw name="Read Node" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.516471" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/nodes/gene_kranz HTTP/1.1" 404 38</msg>
+<arg>gene_kranz</arg>
+<arg>expected_status=404</arg>
+<doc>Calls GET /nodes/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.511459" elapsed="0.006797"/>
+</kw>
 <doc>Exercises Browse, Read, Edit, Add, Delete across /nodes endpoints.</doc>
 <tag>bread</tag>
 <tag>graphrag</tag>
 <tag>nodes</tag>
-<status status="FAIL" start="2026-11-29T18:42:11.515507" elapsed="0.001465">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:38.380633" elapsed="0.138331"/>
 </test>
 <test id="s1-s1-s3-t3" name="BREAD Operations: Edges Resource" line="66">
+<kw name="Browse Edges" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.531481" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/edges?limit=10&amp;offset=0 HTTP/1.1" 200 1190</msg>
+<msg time="2026-11-29T20:54:38.533046" level="INFO">${edges} = {'items': [{'source': 'buzz_aldrin', 'predicate': 'MENTIONS', 'target': 'apollo_11', 'document_id': '03_buzz_aldrin.md'}, {'source': 'buzz_aldrin', 'predicate': 'MENTIONS', 'target': 'as_the_lunar_mod...</msg>
+<var>${edges}</var>
+<arg>limit=10</arg>
+<doc>Calls GET /edges.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.523120" elapsed="0.010163"/>
+</kw>
+<kw name="Should Be True" owner="BuiltIn">
+<arg>${edges}[total] &gt;= 1</arg>
+<doc>Fails if the given condition is not true.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.534058" elapsed="0.002208"/>
+</kw>
+<kw name="Add Edge" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.549281" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/edges HTTP/1.1" 201 0</msg>
+<arg>source=michael_collins</arg>
+<arg>predicate=PILOTED_MISSION</arg>
+<arg>target=apollo_11</arg>
+<doc>Calls POST /edges.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.536851" elapsed="0.014932"/>
+</kw>
+<kw name="Read Edge" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.562447" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/edges/michael_collins/PILOTED_MISSION/apollo_11 HTTP/1.1" 200 213</msg>
+<msg time="2026-11-29T20:54:38.563854" level="INFO">${edge} = {'edge': {'document_id': None, 'predicate': 'PILOTED_MISSION', 'source': 'michael_collins', 'target': 'apollo_11'}, 'source_node': {'id': 'michael_collins', 'label': 'Entity'}, 'target_node': {'id': '...</msg>
+<var>${edge}</var>
+<arg>source=michael_collins</arg>
+<arg>predicate=PILOTED_MISSION</arg>
+<arg>target=apollo_11</arg>
+<doc>Calls GET /edges/{source}/{predicate}/{target}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.552639" elapsed="0.011374"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T20:54:38.566353" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${edge}[edge][predicate]</arg>
+<arg>PILOTED_MISSION</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.564717" elapsed="0.001939"/>
+</kw>
+<kw name="Edit Edge" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.580383" level="DEBUG">http://graphrag:80 "PUT /api/graphrag/v1/edges/michael_collins/PILOTED_MISSION/apollo_11 HTTP/1.1" 200 0</msg>
+<arg>source=michael_collins</arg>
+<arg>predicate=PILOTED_MISSION</arg>
+<arg>target=apollo_11</arg>
+<arg>new_predicate=COMMAND_MODULE_PILOT_FOR</arg>
+<doc>Calls PUT /edges/{source}/{predicate}/{target}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.567229" elapsed="0.016052"/>
+</kw>
+<kw name="Read Edge" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.598746" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/edges/michael_collins/PILOTED_MISSION/apollo_11 HTTP/1.1" 404 71</msg>
+<arg>source=michael_collins</arg>
+<arg>predicate=PILOTED_MISSION</arg>
+<arg>target=apollo_11</arg>
+<arg>expected_status=404</arg>
+<doc>Calls GET /edges/{source}/{predicate}/{target}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.586100" elapsed="0.014486"/>
+</kw>
+<kw name="Read Edge" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.610517" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/edges/michael_collins/COMMAND_MODULE_PILOT_FOR/apollo_11 HTTP/1.1" 200 222</msg>
+<msg time="2026-11-29T20:54:38.612260" level="INFO">${updated_edge} = {'edge': {'document_id': None, 'predicate': 'COMMAND_MODULE_PILOT_FOR', 'source': 'michael_collins', 'target': 'apollo_11'}, 'source_node': {'id': 'michael_collins', 'label': 'Entity'}, 'target_node':...</msg>
+<var>${updated_edge}</var>
+<arg>source=michael_collins</arg>
+<arg>predicate=COMMAND_MODULE_PILOT_FOR</arg>
+<arg>target=apollo_11</arg>
+<doc>Calls GET /edges/{source}/{predicate}/{target}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.601515" elapsed="0.010918"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T20:54:38.614758" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${updated_edge}[edge][predicate]</arg>
+<arg>COMMAND_MODULE_PILOT_FOR</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.613196" elapsed="0.001863"/>
+</kw>
+<kw name="Delete Edge" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.622926" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/edges/michael_collins/COMMAND_MODULE_PILOT_FOR/apollo_11 HTTP/1.1" 204 0</msg>
+<arg>source=michael_collins</arg>
+<arg>predicate=COMMAND_MODULE_PILOT_FOR</arg>
+<arg>target=apollo_11</arg>
+<doc>Calls DELETE /edges/{source}/{predicate}/{target}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.615671" elapsed="0.008259"/>
+</kw>
+<kw name="Read Edge" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.630361" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/edges/michael_collins/COMMAND_MODULE_PILOT_FOR/apollo_11 HTTP/1.1" 404 80</msg>
+<arg>source=michael_collins</arg>
+<arg>predicate=COMMAND_MODULE_PILOT_FOR</arg>
+<arg>target=apollo_11</arg>
+<arg>expected_status=404</arg>
+<doc>Calls GET /edges/{source}/{predicate}/{target}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.624643" elapsed="0.006891"/>
+</kw>
 <doc>Exercises Browse, Read, Edit, Add, Delete across /edges endpoints.</doc>
 <tag>bread</tag>
 <tag>edges</tag>
 <tag>graphrag</tag>
-<status status="FAIL" start="2026-11-29T18:42:11.518198" elapsed="0.001462">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:38.520394" elapsed="0.111959"/>
 </test>
 <test id="s1-s1-s3-t4" name="BREAD Operations: Communities Resource" line="88">
+<kw name="Rebuild Communities" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.682178" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/communities/rebuild HTTP/1.1" 200 22543</msg>
+<msg time="2026-11-29T20:54:38.688071" level="INFO">${rebuilt} = [{'id': 'community_1', 'label': 'CommunitySummary', 'description': 'Community community_1 summary covering [aerospace_research_pilot_school, apollo_11, apollo_lunar_module_lm_on_july, april_28_2021, a...</msg>
+<var>${rebuilt}</var>
+<doc>Calls POST /communities/rebuild.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.636998" elapsed="0.051351"/>
+</kw>
+<kw name="Should Not Be Empty" owner="BuiltIn">
+<msg time="2026-11-29T20:54:38.691787" level="INFO">Length is 1.</msg>
+<arg>${rebuilt}</arg>
+<doc>Verifies that the given item is not empty.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.689473" elapsed="0.002818"/>
+</kw>
+<kw name="Browse Communities" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.705991" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/communities?limit=10&amp;offset=0 HTTP/1.1" 200 21784</msg>
+<msg time="2026-11-29T20:54:38.710995" level="INFO">${comms} = {'items': [{'description': 'Community community_1 summary covering [aerospace_research_pilot_school, apollo_11, apollo_lunar_module_lm_on_july, april_28_2021, armstrong_and_aldrin, as_the_lunar_module...</msg>
+<var>${comms}</var>
+<arg>limit=10</arg>
+<doc>Calls GET /communities.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.693028" elapsed="0.018321"/>
+</kw>
+<kw name="Should Be True" owner="BuiltIn">
+<arg>${comms}[total] &gt;= 1</arg>
+<doc>Fails if the given condition is not true.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.712431" elapsed="0.002784"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-11-29T20:54:38.718255" level="INFO">${first_id} = community_1</msg>
+<var>${first_id}</var>
+<arg>${comms}[items][0][id]</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.716108" elapsed="0.002344"/>
+</kw>
+<kw name="Read Community" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.733775" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/communities/community_1 HTTP/1.1" 200 31683</msg>
+<msg time="2026-11-29T20:54:38.745255" level="INFO">${comm} = {'edges': [{'document_id': None, 'predicate': 'MENTIONS', 'source': 'john_f_kennedy', 'target': 'cold_war'}, {'document_id': None, 'predicate': 'MENTIONS', 'source': 'michael_collins', 'target': 'cham...</msg>
+<var>${comm}</var>
+<arg>${first_id}</arg>
+<doc>Calls GET /communities/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.719163" elapsed="0.026405"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T20:54:38.748503" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${comm}[summary][id]</arg>
+<arg>${first_id}</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.746481" elapsed="0.002413"/>
+</kw>
+<kw name="Edit Community" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.763111" level="DEBUG">http://graphrag:80 "PUT /api/graphrag/v1/communities/community_1 HTTP/1.1" 200 0</msg>
+<arg>comm_id=${first_id}</arg>
+<arg>description=Updated community description for Apollo 11 graph.</arg>
+<doc>Calls PUT /communities/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.749670" elapsed="0.014616"/>
+</kw>
+<kw name="Read Community" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.779052" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/communities/community_1 HTTP/1.1" 200 9180</msg>
+<msg time="2026-11-29T20:54:38.783140" level="INFO">${updated_comm} = {'edges': [{'document_id': None, 'predicate': 'MENTIONS', 'source': 'john_f_kennedy', 'target': 'cold_war'}, {'document_id': None, 'predicate': 'MENTIONS', 'source': 'michael_collins', 'target': 'cham...</msg>
+<var>${updated_comm}</var>
+<arg>${first_id}</arg>
+<doc>Calls GET /communities/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.765073" elapsed="0.018490"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${updated_comm}[summary][description]</arg>
+<arg>Updated community description</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.784760" elapsed="0.002742"/>
+</kw>
 <doc>Exercises Browse, Read, Edit, and Rebuild across /communities endpoints.</doc>
 <tag>bread</tag>
 <tag>communities</tag>
 <tag>graphrag</tag>
-<status status="FAIL" start="2026-11-29T18:42:11.520829" elapsed="0.001509">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:38.634106" elapsed="0.154155"/>
 </test>
 <test id="s1-s1-s3-t5" name="BREAD Impact On Graphrag Query Answering" line="109">
+<kw name="Add Node" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.804770" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/nodes HTTP/1.1" 201 0</msg>
+<arg>node_id=fred_haise</arg>
+<arg>label=Astronaut</arg>
+<arg>description=Fred Haise served as Lunar Module Pilot on Apollo 13.</arg>
+<doc>Calls POST /nodes.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.793685" elapsed="0.012435"/>
+</kw>
+<kw name="Add Edge" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.822963" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/edges HTTP/1.1" 201 0</msg>
+<arg>source=fred_haise</arg>
+<arg>predicate=ASSIGNED_TO</arg>
+<arg>target=apollo_13</arg>
+<arg>auto_create_nodes=True</arg>
+<doc>Calls POST /edges.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.806943" elapsed="0.017305"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-11-29T20:54:38.827267" level="INFO">${question} = Which mission was astronaut Fred Haise assigned to as Lunar Module Pilot?</msg>
+<var>${question}</var>
+<arg>Which mission was astronaut Fred Haise assigned to as Lunar Module Pilot?</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.825288" elapsed="0.002177"/>
+</kw>
+<kw name="Ask Graphrag Question" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.847427" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/query HTTP/1.1" 200 27794</msg>
+<msg time="2026-11-29T20:54:38.853150" level="INFO">${result} = {'answer': 'Fred Haise served as Lunar Module Pilot on Apollo 13. [Project Apollo] Kennedy\'s goal was accomplished on the Apollo 11 mission when astronauts Neil Armstrong and Buzz Aldrin landed their...</msg>
+<var>${result}</var>
+<arg>${question}</arg>
+<doc>Sends a natural-language question to POST /query and returns {'answer': ..., 'contexts': [...]}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.828176" elapsed="0.025449"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${result}[answer]</arg>
+<arg>Apollo 13</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.854497" elapsed="0.001764"/>
+</kw>
+<kw name="Should Be True" owner="BuiltIn">
+<arg>any("fred_haise" in ctx for ctx in ${result}[contexts])</arg>
+<doc>Fails if the given condition is not true.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.857022" elapsed="0.006188"/>
+</kw>
+<kw name="Delete Edge" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.870364" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/edges/fred_haise/ASSIGNED_TO/apollo_13 HTTP/1.1" 204 0</msg>
+<arg>fred_haise</arg>
+<arg>ASSIGNED_TO</arg>
+<arg>apollo_13</arg>
+<doc>Calls DELETE /edges/{source}/{predicate}/{target}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.863725" elapsed="0.007520"/>
+</kw>
+<kw name="Delete Node" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:38.880778" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/nodes/fred_haise HTTP/1.1" 204 0</msg>
+<arg>fred_haise</arg>
+<doc>Calls DELETE /nodes/{id}.</doc>
+<status status="PASS" start="2026-11-29T20:54:38.871750" elapsed="0.010071"/>
+</kw>
 <doc>Verifies that adding a new node and edge via BREAD immediately reflects in subsequent /query answers.</doc>
 <tag>bread</tag>
 <tag>graphrag</tag>
 <tag>query</tag>
-<status status="FAIL" start="2026-11-29T18:42:11.523459" elapsed="0.001609">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:38.790175" elapsed="0.092208"/>
 </test>
 <kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
+<msg time="2026-11-29T20:54:38.891913" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/temp_apollo_bread.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:38.902408" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/05_john_f_kennedy.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:38.914397" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/04_michael_collins.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:38.928718" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/03_buzz_aldrin.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:38.941244" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/02_neil_armstrong.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:38.953966" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/01_apollo_program.md HTTP/1.1" 204 0</msg>
 <doc>Deletes all documents ingested during the suite in [Teardown].</doc>
-<status status="PASS" start="2026-11-29T18:42:11.526679" elapsed="0.000380"/>
+<status status="PASS" start="2026-11-29T20:54:38.884249" elapsed="0.070496"/>
 </kw>
 <doc>End-to-End integration test suite for Graph RAG Browse, Read, Edit, Add, Delete (BREAD) REST APIs.</doc>
-<status status="FAIL" start="2026-11-29T18:42:11.091924" elapsed="0.435278">Suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:35.644538" elapsed="3.310398"/>
 </suite>
 <suite id="s1-s1-s4" name="04 Graph Rag Mcp" source="/tmp/robot-tests/tests/04_graph_rag_mcp.robot">
 <kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
-<msg time="2026-11-29T18:42:12.022469" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
-<msg time="2026-11-29T18:42:12.028473" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 403 67</msg>
-<msg time="2026-11-29T18:42:12.029773" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
-<msg time="2026-11-29T18:42:12.031205" level="DEBUG">Traceback (most recent call last):
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 131, in load_baseline_markdown_directory
-    results.append(self.load_markdown_file(path))
-                   ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
-  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 113, in load_markdown_file
-    raise AssertionError(
-        f"Failed to ingest markdown file {filename} at {url}: status={resp.status_code}, body={resp.text}"
-    )
-AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</msg>
+<msg time="2026-11-29T20:54:39.447930" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T20:54:39.558832" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 101</msg>
+<msg time="2026-11-29T20:54:39.736333" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 101</msg>
+<msg time="2026-11-29T20:54:39.996075" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 98</msg>
+<msg time="2026-11-29T20:54:40.412920" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 102</msg>
+<msg time="2026-11-29T20:54:40.889063" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/ingest HTTP/1.1" 200 101</msg>
 <arg>${BASELINE_DATA_DIR}</arg>
 <doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
-<status status="FAIL" start="2026-11-29T18:42:11.625271" elapsed="0.406074">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:39.052029" elapsed="1.839507"/>
 </kw>
 <test id="s1-s1-s4-t1" name="MCP Protocol Handshake and Discovery" line="14">
+<kw name="Mcp Initialize" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:40.902648" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 287</msg>
+<msg time="2026-11-29T20:54:40.904419" level="INFO">${init_resp} = {'capabilities': {'tools': {}}, 'instructions': 'GraphRAG-RS Model Context Protocol Server for knowledge graph ingestion, hybrid RAG querying, and BREAD data management.', 'protocolVersion': '2024-11-...</msg>
+<var>${init_resp}</var>
+<arg>endpoint=/api/graphrag/v1/mcp</arg>
+<doc>Performs MCP initialize handshake.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.895903" elapsed="0.008763"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T20:54:40.908252" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${init_resp}[protocolVersion]</arg>
+<arg>2024-11-05</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.905886" elapsed="0.002798"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T20:54:40.911925" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${init_resp}[serverInfo][name]</arg>
+<arg>graphrag-mcp</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.909853" elapsed="0.002501"/>
+</kw>
+<kw name="Mcp Notify Initialized" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:40.920528" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 204 0</msg>
+<arg>endpoint=/api/graphrag/v1/mcp</arg>
+<doc>Sends notifications/initialized notification (204 No Content expected).</doc>
+<status status="PASS" start="2026-11-29T20:54:40.913168" elapsed="0.008867"/>
+</kw>
+<kw name="Mcp Ping" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:40.929321" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 36</msg>
+<msg time="2026-11-29T20:54:40.931359" level="INFO">${ping_resp} = {}</msg>
+<var>${ping_resp}</var>
+<arg>endpoint=/api/graphrag/v1/mcp</arg>
+<doc>Sends ping method to MCP server.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.922836" elapsed="0.009195"/>
+</kw>
+<kw name="Should Be Empty" owner="BuiltIn">
+<msg time="2026-11-29T20:54:40.935666" level="INFO">Length is 0.</msg>
+<arg>${ping_resp}</arg>
+<doc>Verifies that the given item is empty.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.933042" elapsed="0.003047"/>
+</kw>
+<kw name="Mcp List Tools" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:40.944880" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 17085</msg>
+<msg time="2026-11-29T20:54:40.950521" level="INFO">${tools} = [{'description': 'Browses hierarchical community summaries with member counts.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'limit': {'description': 'Max...</msg>
+<var>${tools}</var>
+<arg>endpoint=/api/graphrag/v1/mcp</arg>
+<doc>Queries tools/list on MCP server.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.936994" elapsed="0.013833"/>
+</kw>
+<kw name="Length Should Be" owner="BuiltIn">
+<msg time="2026-11-29T20:54:40.953910" level="INFO">Length is 28.</msg>
+<arg>${tools}</arg>
+<arg>28</arg>
+<doc>Verifies that the length of the given item is correct.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.951672" elapsed="0.002632"/>
+</kw>
+<kw name="Create List" owner="BuiltIn">
+<msg time="2026-11-29T20:54:40.957258" level="INFO">${names} = []</msg>
+<var>${names}</var>
+<doc>Creates and returns a list containing the given items.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.955172" elapsed="0.002376"/>
+</kw>
+<for flavor="IN">
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.961222" elapsed="0.002042"/>
+</kw>
+<var name="${t}">{'description': 'Browses hierarchical community summaries with member counts.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'limit': {'description': 'Maxi...</var>
+<status status="PASS" start="2026-11-29T20:54:40.960049" elapsed="0.003685"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.965578" elapsed="0.001213"/>
+</kw>
+<var name="${t}">{'description': 'Deletes a community summary node and associated hierarchy edges.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'id': {'description': 'Com...</var>
+<status status="PASS" start="2026-11-29T20:54:40.964732" elapsed="0.002350"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.968345" elapsed="0.001129"/>
+</kw>
+<var name="${t}">{'description': 'Updates community description and recomputes embedding.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'description': {'description': 'Upd...</var>
+<status status="PASS" start="2026-11-29T20:54:40.967750" elapsed="0.001996"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.970983" elapsed="0.001047"/>
+</kw>
+<var name="${t}">{'description': 'Retrieves a community summary by ID with member nodes and intra-community edges.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'id': {'de...</var>
+<status status="PASS" start="2026-11-29T20:54:40.970396" elapsed="0.001893"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.973568" elapsed="0.001169"/>
+</kw>
+<var name="${t}">{'description': 'Triggers deterministic connected-components clustering and rebuilds community summaries.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'type': 'object'}...</var>
+<status status="PASS" start="2026-11-29T20:54:40.972861" elapsed="0.002157"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.976223" elapsed="0.001067"/>
+</kw>
+<var name="${t}">{'description': 'Adds and ingests a new Markdown document into the knowledge graph.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'content': {'description...</var>
+<status status="PASS" start="2026-11-29T20:54:40.975670" elapsed="0.001883"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.978661" elapsed="0.000977"/>
+</kw>
+<var name="${t}">{'description': 'Lists ingested Markdown documents with pagination and optional query filtering.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'limit': {'...</var>
+<status status="PASS" start="2026-11-29T20:54:40.978129" elapsed="0.001758"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.980944" elapsed="0.001087"/>
+</kw>
+<var name="${t}">{'description': 'Deletes a document and its associated graph elements.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'id': {'description': 'Document ID to...</var>
+<status status="PASS" start="2026-11-29T20:54:40.980419" elapsed="0.001895"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.983470" elapsed="0.001252"/>
+</kw>
+<var name="${t}">{'description': 'Updates an existing Markdown document and refreshes its extracted graph elements.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'content'...</var>
+<status status="PASS" start="2026-11-29T20:54:40.982918" elapsed="0.002071"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.986176" elapsed="0.000911"/>
+</kw>
+<var name="${t}">{'description': 'Retrieves a document by ID with its extracted nodes and edges.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'id': {'description': 'Docum...</var>
+<status status="PASS" start="2026-11-29T20:54:40.985613" elapsed="0.001692"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.988224" elapsed="0.000988"/>
+</kw>
+<var name="${t}">{'description': 'Adds a directed edge between nodes.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'auto_create_nodes': {'description': 'Whether to auto-c...</var>
+<status status="PASS" start="2026-11-29T20:54:40.987787" elapsed="0.001700"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.992504" elapsed="0.001475"/>
+</kw>
+<var name="${t}">{'description': 'Browses directed graph edges with optional endpoint, predicate, or document filtering.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'doc...</var>
+<status status="PASS" start="2026-11-29T20:54:40.991815" elapsed="0.003754"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:40.996936" elapsed="0.001071"/>
+</kw>
+<var name="${t}">{'description': 'Deletes a directed edge by source, predicate, and target IDs.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'predicate': {'description': ...</var>
+<status status="PASS" start="2026-11-29T20:54:40.996252" elapsed="0.002321"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.000682" elapsed="0.001219"/>
+</kw>
+<var name="${t}">{'description': 'Updates a directed edge predicate or origin document ID.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'document_id': {'description': 'Up...</var>
+<status status="PASS" start="2026-11-29T20:54:41.000035" elapsed="0.002191"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.003628" elapsed="0.001131"/>
+</kw>
+<var name="${t}">{'description': 'Retrieves a directed edge by its source, predicate, and target IDs.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'predicate': {'descript...</var>
+<status status="PASS" start="2026-11-29T20:54:41.003062" elapsed="0.001960"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.006189" elapsed="0.001046"/>
+</kw>
+<var name="${t}">{'description': 'Exports a bounded multi-layer semantic ontology subgraph (Layer 2 Concepts/Metrics/Communities, Layer 1 Datasets, Layer 0 Fields, JOINABLE_WITH, FORBIDDEN_JOIN, and derived CONFOUNDED...</var>
+<status status="PASS" start="2026-11-29T20:54:41.005673" elapsed="0.001892"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.008782" elapsed="0.001484"/>
+</kw>
+<var name="${t}">{'description': 'Plans the highest-confidence multi-hop join path across datasets while blocking FORBIDDEN_JOIN edges and warning on N:M or 1:N*1:N fan-out traps.', 'inputSchema': {'$schema': 'https:/...</var>
+<status status="PASS" start="2026-11-29T20:54:41.008238" elapsed="0.002298"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.011697" elapsed="0.001970"/>
+</kw>
+<var name="${t}">{'description': 'Ingests a raw Markdown document into the knowledge graph.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'content': {'description': 'Full ...</var>
+<status status="PASS" start="2026-11-29T20:54:41.011127" elapsed="0.002868"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.015724" elapsed="0.001104"/>
+</kw>
+<var name="${t}">{'description': 'Executes a hybrid Graph RAG query combining semantic similarity, graph neighborhood expansion, and community summaries.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/202...</var>
+<status status="PASS" start="2026-11-29T20:54:41.014667" elapsed="0.002366"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.018144" elapsed="0.000874"/>
+</kw>
+<var name="${t}">{'description': 'Generates a friendly greeting response for a specified user or entity name.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'name': {'descr...</var>
+<status status="PASS" start="2026-11-29T20:54:41.017606" elapsed="0.001676"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.020261" elapsed="0.000981"/>
+</kw>
+<var name="${t}">{'description': 'Creates or upserts a node, computes its embedding, and updates community summaries.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'descri...</var>
+<status status="PASS" start="2026-11-29T20:54:41.019807" elapsed="0.002179"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.022949" elapsed="0.000654"/>
+</kw>
+<var name="${t}">{'description': 'Browses or searches knowledge objects/nodes with optional semantic or label filtering.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'doc...</var>
+<status status="PASS" start="2026-11-29T20:54:41.022573" elapsed="0.001181"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.024416" elapsed="0.000586"/>
+</kw>
+<var name="${t}">{'description': 'Deletes a node and cascades deletion to all incident edges.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'id': {'description': 'Entity I...</var>
+<status status="PASS" start="2026-11-29T20:54:41.024094" elapsed="0.001191"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.026020" elapsed="0.000597"/>
+</kw>
+<var name="${t}">{'description': 'Updates an existing node and refreshes its vector embedding.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'description': {'description':...</var>
+<status status="PASS" start="2026-11-29T20:54:41.025684" elapsed="0.001167"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.027484" elapsed="0.000539"/>
+</kw>
+<var name="${t}">{'description': 'Retrieves a node by canonical ID along with incoming and outgoing edges.', 'inputSchema': {'$schema': 'https://json-schema.org/draft/2020-12/schema', 'properties': {'id': {'descriptio...</var>
+<status status="PASS" start="2026-11-29T20:54:41.027179" elapsed="0.000986"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.028778" elapsed="0.000596"/>
+</kw>
+<var name="${t}">{'description': "Records a human steward decision ('verify' or 'reject' -&gt; FORBIDDEN_JOIN) on a join relationship.", 'inputSchema': {'$defs': {'StewardAction': {'enum': ['verify', 'reject'], 'type': '...</var>
+<status status="PASS" start="2026-11-29T20:54:41.028486" elapsed="0.001101"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.030299" elapsed="0.000583"/>
+</kw>
+<var name="${t}">{'description': "Certifies or updates a field's epistemic statistical_profile (distribution family, recommended test family, known confounders) with human steward attribution.", 'inputSchema': {'$defs...</var>
+<status status="PASS" start="2026-11-29T20:54:41.029974" elapsed="0.001063"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${names}</arg>
+<arg>${t}[name]</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.031895" elapsed="0.000582"/>
+</kw>
+<var name="${t}">{'description': 'Synchronizes a profiled dataset, its field nodes, and empirical join probe edges into the autonomous semantic ontology.', 'inputSchema': {'$defs': {'OntologyFieldInput': {'properties'...</var>
+<status status="PASS" start="2026-11-29T20:54:41.031544" elapsed="0.001078"/>
+</iter>
+<var>${t}</var>
+<value>@{tools}</value>
+<status status="PASS" start="2026-11-29T20:54:40.958166" elapsed="0.074565"/>
+</for>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>hello</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.033151" elapsed="0.001029"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>graphrag_ingest</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.034613" elapsed="0.002270"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>graphrag_query</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.037460" elapsed="0.000936"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>document_browse</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.038824" elapsed="0.000570"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>document_read</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.039774" elapsed="0.000570"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>document_edit</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.040728" elapsed="0.000907"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>document_add</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.042651" elapsed="0.001059"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>ontology_sync_dataset</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.044261" elapsed="0.000692"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>ontology_steward_edge</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.045611" elapsed="0.001208"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>graphrag_find_join_path</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.047340" elapsed="0.000649"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>graphrag_export_subgraph</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.048380" elapsed="0.000835"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>document_delete</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.050031" elapsed="0.000760"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>node_browse</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.051228" elapsed="0.000645"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>node_read</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.052437" elapsed="0.000927"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>node_edit</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.053918" elapsed="0.000710"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>node_add</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.055050" elapsed="0.000617"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>node_delete</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.056204" elapsed="0.000808"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>edge_browse</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.057592" elapsed="0.000672"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>edge_read</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.058657" elapsed="0.000526"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>edge_edit</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.059541" elapsed="0.000515"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>edge_add</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.060462" elapsed="0.000570"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>edge_delete</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.061470" elapsed="0.000601"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>community_browse</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.062466" elapsed="0.000525"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>community_read</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.063346" elapsed="0.000638"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>community_edit</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.064500" elapsed="0.000802"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>community_rebuild</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.065790" elapsed="0.000605"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${names}</arg>
+<arg>community_delete</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.066771" elapsed="0.000507"/>
+</kw>
 <doc>Verifies initialize, ping, notifications/initialized, and tools/list via JSON-RPC 2.0.</doc>
 <tag>handshake</tag>
 <tag>mcp</tag>
-<status status="FAIL" start="2026-11-29T18:42:12.031636" elapsed="0.001543">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:40.892164" elapsed="0.175454"/>
 </test>
 <test id="s1-s1-s4-t2" name="MCP Baseline Tool: Hello" line="67">
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.072620" level="INFO">${args} = {'name': '  Antigravity Agent  '}</msg>
+<var>${args}</var>
+<arg>name=${SPACE}${SPACE}Antigravity Agent${SPACE}${SPACE}</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.070654" elapsed="0.002102"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:41.077105" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 114</msg>
+<msg time="2026-11-29T20:54:41.078270" level="INFO">${res} = {'content': [{'text': 'Hello, Antigravity Agent!', 'type': 'text'}], 'isError': False}</msg>
+<var>${res}</var>
+<arg>tool_name=hello</arg>
+<arg>arguments=${args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.073213" elapsed="0.005168"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.079980" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.078973" elapsed="0.001200"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.081543" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${res}[content][0][text]</arg>
+<arg>Hello, Antigravity Agent!</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.080586" elapsed="0.001144"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.083515" level="INFO">${empty_args} = {'name': '  '}</msg>
+<var>${empty_args}</var>
+<arg>name=${SPACE}${SPACE}</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.082265" elapsed="0.001349"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:41.087672" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 117</msg>
+<msg time="2026-11-29T20:54:41.088628" level="INFO">${err_res} = {'content': [{'text': 'Greeting name cannot be empty', 'type': 'text'}], 'isError': True}</msg>
+<var>${err_res}</var>
+<arg>tool_name=hello</arg>
+<arg>arguments=${empty_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.084001" elapsed="0.004727"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.090433" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${err_res}[isError]</arg>
+<arg>${True}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.089395" elapsed="0.001239"/>
+</kw>
 <doc>Verifies canonical hello smoke-test tool with greeting and error behavior.</doc>
 <tag>hello</tag>
 <tag>mcp</tag>
-<status status="FAIL" start="2026-11-29T18:42:12.034152" elapsed="0.001330">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:41.068887" elapsed="0.022102"/>
 </test>
 <test id="s1-s1-s4-t3" name="MCP BREAD Lifecycle: Documents" line="82">
+<kw name="Convert To Integer" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.094688" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;</msg>
+<msg time="2026-11-29T20:54:41.095205" level="INFO">${limit_int} = 10</msg>
+<var>${limit_int}</var>
+<arg>10</arg>
+<doc>Converts the given item to an integer number.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.093491" elapsed="0.001838"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.097883" level="INFO">${browse_args} = {'limit': 10}</msg>
+<var>${browse_args}</var>
+<arg>limit=${limit_int}</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.095984" elapsed="0.002021"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:41.104897" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 6067</msg>
+<msg time="2026-11-29T20:54:41.106432" level="INFO">${browse_res} = {'content': [{'text': '{\n  "items": [\n    {\n      "id": "01_apollo_program.md",\n      "filename": "01_apollo_program.md",\n      "content": "# Project Apollo\\n\\nThe Apollo program, also known as...</msg>
+<var>${browse_res}</var>
+<arg>tool_name=document_browse</arg>
+<arg>arguments=${browse_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.098424" elapsed="0.008163"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.108224" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${browse_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.107199" elapsed="0.001210"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${browse_res}[content][0][text]</arg>
+<arg>04_michael_collins.md</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.108841" elapsed="0.001120"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.111545" level="INFO">${read_args} = {'id': '04_michael_collins.md'}</msg>
+<var>${read_args}</var>
+<arg>id=04_michael_collins.md</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.110503" elapsed="0.001137"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:41.120229" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 6922</msg>
+<msg time="2026-11-29T20:54:41.121625" level="INFO">${read_res} = {'content': [{'text': '{\n  "document": {\n    "id": "04_michael_collins.md",\n    "filename": "04_michael_collins.md",\n    "content": "# Michael Collins (astronaut)\\n\\nMichael Collins (October 31,...</msg>
+<var>${read_res}</var>
+<arg>tool_name=document_read</arg>
+<arg>arguments=${read_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.111982" elapsed="0.009765"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.123529" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${read_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.122386" elapsed="0.001371"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${read_res}[content][0][text]</arg>
+<arg>Michael Collins</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.124255" elapsed="0.001216"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.127185" level="INFO">${add_args} = {'filename': 'temp_mcp_doc.md', 'content': '# MCP Integration\n\nMCP document content test.'}</msg>
+<var>${add_args}</var>
+<arg>filename=temp_mcp_doc.md</arg>
+<arg>content=# MCP Integration\n\nMCP document content test.</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.126030" elapsed="0.001251"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:41.602744" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 215</msg>
+<msg time="2026-11-29T20:54:41.604496" level="INFO">${add_res} = {'content': [{'text': '{\n  "chunks_processed": 1,\n  "document_id": "temp_mcp_doc.md",\n  "edges_extracted": 1,\n  "nodes_extracted": 2\n}', 'type': 'text'}], 'isError': False}</msg>
+<var>${add_res}</var>
+<arg>tool_name=document_add</arg>
+<arg>arguments=${add_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.127634" elapsed="0.477170"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.608453" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${add_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.606381" elapsed="0.002293"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${add_res}[content][0][text]</arg>
+<arg>temp_mcp_doc.md</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.609316" elapsed="0.001191"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.612218" level="INFO">${edit_args} = {'id': 'temp_mcp_doc.md', 'content': '# MCP Integration Updated\n\nUpdated document content test.'}</msg>
+<var>${edit_args}</var>
+<arg>id=temp_mcp_doc.md</arg>
+<arg>content=# MCP Integration Updated\n\nUpdated document content test.</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.611061" elapsed="0.001272"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:41.959442" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 630</msg>
+<msg time="2026-11-29T20:54:41.961701" level="INFO">${edit_res} = {'content': [{'text': '{\n  "document": {\n    "id": "temp_mcp_doc.md",\n    "filename": "temp_mcp_doc.md",\n    "content": "# MCP Integration Updated\\n\\nUpdated document content test.",\n    "updat...</msg>
+<var>${edit_res}</var>
+<arg>tool_name=document_edit</arg>
+<arg>arguments=${edit_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.612734" elapsed="0.349109"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.963649" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${edit_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.962519" elapsed="0.001339"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${edit_res}[content][0][text]</arg>
+<arg>Updated document content</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.964446" elapsed="0.001591"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.968205" level="INFO">${del_args} = {'id': 'temp_mcp_doc.md'}</msg>
+<var>${del_args}</var>
+<arg>id=temp_mcp_doc.md</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.966740" elapsed="0.001629"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:41.980266" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 137</msg>
+<msg time="2026-11-29T20:54:41.982552" level="INFO">${del_res} = {'content': [{'text': "Document 'temp_mcp_doc.md' deleted successfully.", 'type': 'text'}], 'isError': False}</msg>
+<var>${del_res}</var>
+<arg>tool_name=document_delete</arg>
+<arg>arguments=${del_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.968885" elapsed="0.013934"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.986754" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${del_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.984125" elapsed="0.003160"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${del_res}[content][0][text]</arg>
+<arg>deleted successfully</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.988381" elapsed="0.001670"/>
+</kw>
 <doc>Exercises document BREAD tools over MCP JSON-RPC.</doc>
 <tag>bread</tag>
 <tag>documents</tag>
 <tag>mcp</tag>
-<status status="FAIL" start="2026-11-29T18:42:12.036355" elapsed="0.001373">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:41.091841" elapsed="0.898808"/>
 </test>
 <test id="s1-s1-s4-t4" name="MCP BREAD Lifecycle: Nodes and Edges" line="117">
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:41.996451" level="INFO">${node_args} = {'id': 'dudley_buck', 'label': 'Scientist', 'description': 'Dudley Buck was an MIT researcher in cryogenics and cryotrons.'}</msg>
+<var>${node_args}</var>
+<arg>id=dudley_buck</arg>
+<arg>label=Scientist</arg>
+<arg>description=Dudley Buck was an MIT researcher in cryogenics and cryotrons.</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.994687" elapsed="0.001955"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:42.006571" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 93</msg>
+<msg time="2026-11-29T20:54:42.008473" level="INFO">${node_add_res} = {'content': [{'text': 'null', 'type': 'text'}], 'isError': False}</msg>
+<var>${node_add_res}</var>
+<arg>tool_name=node_add</arg>
+<arg>arguments=${node_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:41.997395" elapsed="0.011324"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.012393" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${node_add_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.009977" elapsed="0.002889"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.016986" level="INFO">${node_read_args} = {'id': 'dudley_buck'}</msg>
+<var>${node_read_args}</var>
+<arg>id=dudley_buck</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.014052" elapsed="0.003231"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:42.028459" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 1337</msg>
+<msg time="2026-11-29T20:54:42.029757" level="INFO">${node_read_res} = {'content': [{'text': '{\n  "incoming_edges": [],\n  "node": {\n    "description": "Dudley Buck was an MIT researcher in cryogenics and cryotrons.",\n    "document_id": null,\n    "embedding": [\n    ...</msg>
+<var>${node_read_res}</var>
+<arg>tool_name=node_read</arg>
+<arg>arguments=${node_read_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.018058" elapsed="0.011831"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.031816" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${node_read_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.030581" elapsed="0.001467"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${node_read_res}[content][0][text]</arg>
+<arg>Scientist</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.032593" elapsed="0.001580"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.036698" level="INFO">${edge_args} = {'source_id': 'buzz_aldrin', 'predicate': 'STUDIED_AT', 'target_id': 'dudley_buck', 'auto_create_nodes': True}</msg>
+<var>${edge_args}</var>
+<arg>source_id=buzz_aldrin</arg>
+<arg>predicate=STUDIED_AT</arg>
+<arg>target_id=dudley_buck</arg>
+<arg>auto_create_nodes=${True}</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.034896" elapsed="0.001929"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:42.047687" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 93</msg>
+<msg time="2026-11-29T20:54:42.049799" level="INFO">${edge_add_res} = {'content': [{'text': 'null', 'type': 'text'}], 'isError': False}</msg>
+<var>${edge_add_res}</var>
+<arg>tool_name=edge_add</arg>
+<arg>arguments=${edge_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.037574" elapsed="0.012553"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.053368" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${edge_add_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.051292" elapsed="0.002460"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.056985" level="INFO">${edge_read_args} = {'source_id': 'buzz_aldrin', 'predicate': 'STUDIED_AT', 'target_id': 'dudley_buck'}</msg>
+<var>${edge_read_args}</var>
+<arg>source_id=buzz_aldrin</arg>
+<arg>predicate=STUDIED_AT</arg>
+<arg>target_id=dudley_buck</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.054846" elapsed="0.002427"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:42.079189" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 417</msg>
+<msg time="2026-11-29T20:54:42.080714" level="INFO">${edge_read_res} = {'content': [{'text': '{\n  "edge": {\n    "document_id": null,\n    "predicate": "STUDIED_AT",\n    "source": "buzz_aldrin",\n    "target": "dudley_buck"\n  },\n  "source_node": {\n    "id": "buzz_al...</msg>
+<var>${edge_read_res}</var>
+<arg>tool_name=edge_read</arg>
+<arg>arguments=${edge_read_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.057986" elapsed="0.022906"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.083071" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${edge_read_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.081735" elapsed="0.001578"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.085886" level="INFO">${edge_del_args} = {'source_id': 'buzz_aldrin', 'predicate': 'STUDIED_AT', 'target_id': 'dudley_buck'}</msg>
+<var>${edge_del_args}</var>
+<arg>source_id=buzz_aldrin</arg>
+<arg>predicate=STUDIED_AT</arg>
+<arg>target_id=dudley_buck</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.084017" elapsed="0.002010"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:42.093561" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 154</msg>
+<msg time="2026-11-29T20:54:42.094884" level="INFO">${edge_del_res} = {'content': [{'text': 'Edge (buzz_aldrin, STUDIED_AT, dudley_buck) deleted successfully.', 'type': 'text'}], 'isError': False}</msg>
+<var>${edge_del_res}</var>
+<arg>tool_name=edge_delete</arg>
+<arg>arguments=${edge_del_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.086512" elapsed="0.008518"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.097436" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${edge_del_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.095900" elapsed="0.001830"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.100224" level="INFO">${node_del_args} = {'id': 'dudley_buck'}</msg>
+<var>${node_del_args}</var>
+<arg>id=dudley_buck</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.098531" elapsed="0.001848"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:42.111775" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 129</msg>
+<msg time="2026-11-29T20:54:42.113086" level="INFO">${node_del_res} = {'content': [{'text': "Node 'dudley_buck' deleted successfully.", 'type': 'text'}], 'isError': False}</msg>
+<var>${node_del_res}</var>
+<arg>tool_name=node_delete</arg>
+<arg>arguments=${node_del_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.100942" elapsed="0.012355"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.115576" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${node_del_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.114138" elapsed="0.001707"/>
+</kw>
 <doc>Exercises node and edge BREAD tools over MCP JSON-RPC.</doc>
 <tag>bread</tag>
 <tag>edges</tag>
 <tag>mcp</tag>
 <tag>nodes</tag>
-<status status="FAIL" start="2026-11-29T18:42:12.038651" elapsed="0.001292">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:41.992199" elapsed="0.124143"/>
 </test>
 <test id="s1-s1-s4-t5" name="MCP Pipeline Query Tool" line="152">
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.122907" level="INFO">${query_args} = {'question': 'Who flew the Apollo 11 command module Columbia in lunar orbit?'}</msg>
+<var>${query_args}</var>
+<arg>question=Who flew the Apollo 11 command module Columbia in lunar orbit?</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.121190" elapsed="0.001864"/>
+</kw>
+<kw name="Mcp Call Tool" owner="GraphragApiLibrary">
+<msg time="2026-11-29T20:54:42.137256" level="DEBUG">http://graphrag:80 "POST /api/graphrag/v1/mcp HTTP/1.1" 200 47938</msg>
+<msg time="2026-11-29T20:54:42.144178" level="INFO">${query_res} = {'content': [{'text': '{\n  "answer": "[Michael Collins] # Michael Collins (astronaut)  On Apollo 11 in July 1969, Collins served as the Command Module Pilot, remaining in lunar orbit in Columbia for ...</msg>
+<var>${query_res}</var>
+<arg>tool_name=graphrag_query</arg>
+<arg>arguments=${query_args}</arg>
+<doc>Calls a tool via tools/call and returns the tool call result object.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.123636" elapsed="0.020887"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<msg time="2026-11-29T20:54:42.147530" level="DEBUG">Argument types are:
+&lt;class 'bool'&gt;
+&lt;class 'bool'&gt;</msg>
+<arg>${query_res}[isError]</arg>
+<arg>${False}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.145763" elapsed="0.002072"/>
+</kw>
+<kw name="Should Contain" owner="BuiltIn">
+<arg>${query_res}[content][0][text]</arg>
+<arg>Michael Collins</arg>
+<doc>Fails if the `container` does not contain the `item` one or more times.</doc>
+<status status="PASS" start="2026-11-29T20:54:42.148584" elapsed="0.001820"/>
+</kw>
 <doc>Exercises graphrag_query tool to verify end-to-end RAG reasoning over MCP.</doc>
 <tag>mcp</tag>
 <tag>pipeline</tag>
 <tag>query</tag>
-<status status="FAIL" start="2026-11-29T18:42:12.040886" elapsed="0.001327">Parent suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:42.118253" elapsed="0.032729"/>
 </test>
 <kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
+<msg time="2026-11-29T20:54:42.164715" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/05_john_f_kennedy.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:42.176912" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/04_michael_collins.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:42.189084" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/03_buzz_aldrin.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:42.201715" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/02_neil_armstrong.md HTTP/1.1" 204 0</msg>
+<msg time="2026-11-29T20:54:42.214276" level="DEBUG">http://graphrag:80 "DELETE /api/graphrag/v1/documents/01_apollo_program.md HTTP/1.1" 204 0</msg>
 <doc>Deletes all documents ingested during the suite in [Teardown].</doc>
-<status status="PASS" start="2026-11-29T18:42:12.043741" elapsed="0.000389"/>
+<status status="PASS" start="2026-11-29T20:54:42.153599" elapsed="0.062082"/>
 </kw>
 <doc>End-to-End integration test suite for Graph RAG Model Context Protocol (MCP) Service.</doc>
-<status status="FAIL" start="2026-11-29T18:42:11.529572" elapsed="0.514709">Suite setup failed:
-Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/api/graphrag/v1/ingest: status=403, body={"error":"Insufficient role: required 'graph:write | graph:admin'"}</status>
+<status status="PASS" start="2026-11-29T20:54:38.960189" elapsed="3.255806"/>
 </suite>
-<status status="FAIL" start="2026-11-29T18:42:09.365783" elapsed="2.681142"/>
+<status status="PASS" start="2026-11-29T20:54:32.129037" elapsed="10.094327"/>
 </suite>
-<status status="FAIL" start="2026-11-29T18:42:09.176376" elapsed="2.872869"/>
+<status status="PASS" start="2026-11-29T20:54:31.954718" elapsed="10.273947"/>
 </suite>
 <statistics>
 <total>
-<stat pass="7" fail="13" skip="0">All Tests</stat>
+<stat pass="20" fail="0" skip="0">All Tests</stat>
 </total>
 <tag>
 <stat pass="4" fail="0" skip="0">api</stat>
-<stat pass="0" fail="7" skip="0">bread</stat>
-<stat pass="0" fail="1" skip="0">communities</stat>
-<stat pass="0" fail="2" skip="0">documents</stat>
-<stat pass="0" fail="2" skip="0">edges</stat>
+<stat pass="7" fail="0" skip="0">bread</stat>
+<stat pass="1" fail="0" skip="0">communities</stat>
+<stat pass="2" fail="0" skip="0">documents</stat>
+<stat pass="2" fail="0" skip="0">edges</stat>
 <stat pass="1" fail="0" skip="0">foundation</stat>
-<stat pass="0" fail="8" skip="0">graphrag</stat>
+<stat pass="8" fail="0" skip="0">graphrag</stat>
 <stat pass="3" fail="0" skip="0">hams</stat>
-<stat pass="0" fail="1" skip="0">handshake</stat>
+<stat pass="1" fail="0" skip="0">handshake</stat>
 <stat pass="2" fail="0" skip="0">health</stat>
-<stat pass="0" fail="1" skip="0">hello</stat>
-<stat pass="0" fail="5" skip="0">mcp</stat>
+<stat pass="1" fail="0" skip="0">hello</stat>
+<stat pass="5" fail="0" skip="0">mcp</stat>
 <stat pass="1" fail="0" skip="0">metrics</stat>
-<stat pass="0" fail="2" skip="0">multi-hop</stat>
+<stat pass="2" fail="0" skip="0">multi-hop</stat>
 <stat pass="2" fail="0" skip="0">negative</stat>
-<stat pass="0" fail="2" skip="0">nodes</stat>
-<stat pass="0" fail="1" skip="0">pipeline</stat>
+<stat pass="2" fail="0" skip="0">nodes</stat>
+<stat pass="1" fail="0" skip="0">pipeline</stat>
 <stat pass="1" fail="0" skip="0">positive</stat>
 <stat pass="3" fail="0" skip="0">prefix</stat>
-<stat pass="0" fail="2" skip="0">query</stat>
-<stat pass="0" fail="3" skip="0">ragas</stat>
-<stat pass="0" fail="1" skip="0">single-hop</stat>
+<stat pass="2" fail="0" skip="0">query</stat>
+<stat pass="3" fail="0" skip="0">ragas</stat>
+<stat pass="1" fail="0" skip="0">single-hop</stat>
 </tag>
 <suite>
-<stat name="Robot-Tests" id="s1" pass="7" fail="13" skip="0">Robot-Tests</stat>
-<stat name="Tests" id="s1-s1" pass="7" fail="13" skip="0">Robot-Tests.Tests</stat>
+<stat name="Robot-Tests" id="s1" pass="20" fail="0" skip="0">Robot-Tests</stat>
+<stat name="Tests" id="s1-s1" pass="20" fail="0" skip="0">Robot-Tests.Tests</stat>
 <stat name="01 Health And Foundation" id="s1-s1-s1" pass="7" fail="0" skip="0">Robot-Tests.Tests.01 Health And Foundation</stat>
-<stat name="02 Graph Rag Baseline" id="s1-s1-s2" pass="0" fail="3" skip="0">Robot-Tests.Tests.02 Graph Rag Baseline</stat>
-<stat name="03 Graph Rag Bread Api" id="s1-s1-s3" pass="0" fail="5" skip="0">Robot-Tests.Tests.03 Graph Rag Bread Api</stat>
-<stat name="04 Graph Rag Mcp" id="s1-s1-s4" pass="0" fail="5" skip="0">Robot-Tests.Tests.04 Graph Rag Mcp</stat>
+<stat name="02 Graph Rag Baseline" id="s1-s1-s2" pass="3" fail="0" skip="0">Robot-Tests.Tests.02 Graph Rag Baseline</stat>
+<stat name="03 Graph Rag Bread Api" id="s1-s1-s3" pass="5" fail="0" skip="0">Robot-Tests.Tests.03 Graph Rag Bread Api</stat>
+<stat name="04 Graph Rag Mcp" id="s1-s1-s4" pass="5" fail="0" skip="0">Robot-Tests.Tests.04 Graph Rag Mcp</stat>
 </suite>
 </statistics>
 <errors>
