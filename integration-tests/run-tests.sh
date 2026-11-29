@@ -19,7 +19,7 @@ kubectl wait --for=condition=Ready pod/$POD_NAME -n $NS --timeout=300s
 
 # Install only pure-python dependencies into the runner pod
 echo "Installing robotframework and requests into runner pod..."
-kubectl exec $POD_NAME -n $NS -- /bin/bash -c "pip install robotframework robotframework-requests requests"
+kubectl exec $POD_NAME -n $NS -- /bin/bash -c "pip install robotframework robotframework-requests requests PyJWT cryptography"
 echo "pip install finished."
 
 # Discover Graphrag Pod IP and Service
