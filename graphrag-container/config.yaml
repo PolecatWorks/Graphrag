@@ -27,3 +27,9 @@ ontology:
     max_hops: 5
     default_max_nodes: 250
     default_max_edges: 500
+auth:
+  issuer_url: "http://keycloak.k8s/auth/realms/dev"
+  jwks_url: "http://keycloak.k8s/auth/realms/dev/protocol/openid-connect/certs"
+  expected_audience: "graphrag-api"
+  client_id: "graphrag-api"
+  jwks_cache_ttl_seconds: 300

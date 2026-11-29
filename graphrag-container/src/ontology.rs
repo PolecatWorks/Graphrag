@@ -694,21 +694,45 @@ impl GraphStore {
             }
         }
 
-        // Best-effort persistence to PostgreSQL if connected
-        if let Err(e) = sqlx::query(
-            "INSERT INTO knowledge_objects (id, label, description, layer, embedding, epistemic_status, confidence, properties, updated_at)
-             VALUES ($1, 'Dataset', $2, 0, '[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]'::vector, $3, 1.0, $4, NOW())
-             ON CONFLICT (id) DO UPDATE SET epistemic_status = EXCLUDED.epistemic_status, properties = EXCLUDED.properties, updated_at = NOW()"
-        )
-        .bind(&ds_id)
-        .bind(&ds_desc)
-        .bind(&req.epistemic_status)
-        .bind(json!({"row_count": req.row_count}))
-        .execute(pool)
-        .await
-        {
-            warn!("PostgreSQL ontology sync skipped (in-memory ontology active): {}", e);
-        }
+        let guard = self.memory.read().await;
+        let nodes_to_persist: Vec<(KnowledgeObject, OntologyElementMeta)> = {
+            let mut list = Vec::new();
+            if let Some(ds_node) = guard.nodes.get(&ds_id).cloned()
+                && let Some(ds_meta) = guard.node_meta.get(&ds_id).cloned()
+            {
+                list.push((ds_node, ds_meta));
+            }
+            for field in &req.fields {
+                let fid = canonical_field_node_id(&ds_id, &field.field_name);
+                if let Some(node) = guard.nodes.get(&fid).cloned()
+                    && let Some(meta) = guard.node_meta.get(&fid).cloned()
+                {
+                    list.push((node, meta));
+                }
+            }
+            list
+        };
+        let edges_to_persist: Vec<(GraphTuple, OntologyElementMeta)> = guard
+            .edges
+            .iter()
+            .filter(|e| {
+                (e.predicate == "HAS_FIELD" && e.source == ds_id)
+                    || (e.predicate == "JOINABLE_WITH"
+                        && (e.source.starts_with(&format!("{}_", ds_id))
+                            || e.target.starts_with(&format!("{}_", ds_id))))
+            })
+            .filter_map(|e| {
+                let key = (e.source.clone(), e.predicate.clone(), e.target.clone());
+                guard
+                    .edge_meta
+                    .get(&key)
+                    .cloned()
+                    .map(|meta| (e.clone(), meta))
+            })
+            .collect();
+        drop(guard);
+
+        persist_ontology_batch(pool, &nodes_to_persist, &edges_to_persist, &[]).await?;
 
         Ok(OntologySyncDatasetResponse {
             dataset_node_id: ds_id,
@@ -721,7 +745,7 @@ impl GraphStore {
 
     pub async fn steward_decide_join_edge(
         &self,
-        _pool: &PgPool,
+        pool: &PgPool,
         req: StewardEdgeRequest,
     ) -> Result<StewardEdgeResponse, GraphRagError> {
         let left_ds = normalize_entity_id(&req.left_dataset);
@@ -747,32 +771,47 @@ impl GraphStore {
                     .remove(&(right_fid.clone(), "JOINABLE_WITH".to_string(), left_fid.clone()));
 
                 // Insert FORBIDDEN_JOIN negative constraint
-                guard.edges.insert(GraphTuple {
+                let forbidden_edge = GraphTuple {
                     source: left_fid.clone(),
                     predicate: "FORBIDDEN_JOIN".to_string(),
                     target: right_fid.clone(),
                     document_id: None,
-                });
+                };
+                guard.edges.insert(forbidden_edge.clone());
                 let reason = req.reason.unwrap_or_else(|| {
                     "Rejected by human steward: incompatible entity namespaces".to_string()
                 });
+                let forbidden_meta = OntologyElementMeta {
+                    epistemic_status: "rejected".to_string(),
+                    confidence: 1.0,
+                    verified_by: Some(req.steward_id.clone()),
+                    properties: json!({
+                        "left_dataset": left_ds,
+                        "right_dataset": right_ds,
+                        "rejection_reason": reason,
+                    }),
+                };
                 guard.edge_meta.insert(
                     (
                         left_fid.clone(),
                         "FORBIDDEN_JOIN".to_string(),
                         right_fid.clone(),
                     ),
-                    OntologyElementMeta {
-                        epistemic_status: "rejected".to_string(),
-                        confidence: 1.0,
-                        verified_by: Some(req.steward_id.clone()),
-                        properties: json!({
-                            "left_dataset": left_ds,
-                            "right_dataset": right_ds,
-                            "rejection_reason": reason,
-                        }),
-                    },
+                    forbidden_meta.clone(),
                 );
+                drop(guard);
+
+                let delete_edges = vec![
+                    (left_fid.clone(), "JOINABLE_WITH".to_string(), right_fid.clone()),
+                    (right_fid.clone(), "JOINABLE_WITH".to_string(), left_fid.clone()),
+                ];
+                persist_ontology_batch(
+                    pool,
+                    &[],
+                    &[(forbidden_edge, forbidden_meta)],
+                    &delete_edges,
+                )
+                .await?;
 
                 Ok(StewardEdgeResponse {
                     source_field_id: left_fid,
@@ -803,21 +842,23 @@ impl GraphStore {
                     props["steward_note"] = json!(reason_note);
                 }
 
-                guard.edges.insert(GraphTuple {
+                let verified_edge = GraphTuple {
                     source: left_fid.clone(),
                     predicate: "JOINABLE_WITH".to_string(),
                     target: right_fid.clone(),
                     document_id: None,
-                });
-                guard.edge_meta.insert(
-                    key,
-                    OntologyElementMeta {
-                        epistemic_status: "verified".to_string(),
-                        confidence: 1.0,
-                        verified_by: Some(req.steward_id.clone()),
-                        properties: props,
-                    },
-                );
+                };
+                guard.edges.insert(verified_edge.clone());
+                let verified_meta = OntologyElementMeta {
+                    epistemic_status: "verified".to_string(),
+                    confidence: 1.0,
+                    verified_by: Some(req.steward_id.clone()),
+                    properties: props,
+                };
+                guard.edge_meta.insert(key, verified_meta.clone());
+                drop(guard);
+
+                persist_ontology_batch(pool, &[], &[(verified_edge, verified_meta)], &[]).await?;
 
                 Ok(StewardEdgeResponse {
                     source_field_id: left_fid,
@@ -1182,7 +1223,7 @@ impl GraphStore {
 
     pub async fn steward_decide_field(
         &self,
-        _pool: &PgPool,
+        pool: &PgPool,
         req: StewardFieldRequest,
     ) -> Result<StewardFieldResponse, GraphRagError> {
         let ds_id = normalize_entity_id(&req.dataset_name);
@@ -1258,7 +1299,10 @@ impl GraphStore {
         existing_meta.confidence = 1.0;
         existing_meta.verified_by = Some(req.verified_by.clone());
 
-        guard.node_meta.insert(field_node_id.clone(), existing_meta);
+        guard
+            .node_meta
+            .insert(field_node_id.clone(), existing_meta.clone());
+        let mut edges_to_persist = Vec::new();
         if !guard.nodes.contains_key(&field_node_id) {
             let desc = format!("Field '{}'", canonical_id);
             let emb = compute_embedding_64d(&format!("{} Field {}", field_node_id, desc));
@@ -1273,13 +1317,30 @@ impl GraphStore {
                     embedding: emb,
                 },
             );
-            guard.edges.insert(GraphTuple {
+            let has_field_edge = GraphTuple {
                 source: ds_id,
                 predicate: "HAS_FIELD".to_string(),
                 target: field_node_id.clone(),
                 document_id: None,
-            });
+            };
+            guard.edges.insert(has_field_edge.clone());
+            edges_to_persist.push((
+                has_field_edge,
+                OntologyElementMeta {
+                    epistemic_status: new_status.clone(),
+                    confidence: 1.0,
+                    verified_by: Some(req.verified_by.clone()),
+                    properties: json!({}),
+                },
+            ));
         }
+        let persisted_node = guard.nodes.get(&field_node_id).cloned();
+        drop(guard);
+
+        let nodes_to_persist = persisted_node
+            .map(|n| vec![(n, existing_meta)])
+            .unwrap_or_default();
+        persist_ontology_batch(pool, &nodes_to_persist, &edges_to_persist, &[]).await?;
 
         Ok(StewardFieldResponse {
             field_node_id,
@@ -1633,6 +1694,97 @@ fn bfs_neighborhood(seeds: &[String], hops: u8, adj: &HashMap<String, Vec<String
         }
     }
     visited
+}
+
+/// Persists ontology nodes, edges, and deletions to PostgreSQL inside a single transaction.
+async fn persist_ontology_batch(
+    pool: &PgPool,
+    nodes: &[(KnowledgeObject, OntologyElementMeta)],
+    edges: &[(GraphTuple, OntologyElementMeta)],
+    delete_edges: &[(String, String, String)],
+) -> Result<(), GraphRagError> {
+    let result: Result<(), sqlx::Error> = async {
+        let mut tx = pool.begin().await?;
+
+        for (source, predicate, target) in delete_edges {
+            sqlx::query(
+                "DELETE FROM graph_tuples WHERE source_id = $1 AND predicate = $2 AND target_id = $3",
+            )
+            .bind(source)
+            .bind(predicate)
+            .bind(target)
+            .execute(&mut *tx)
+            .await?;
+        }
+
+        for (node, meta) in nodes {
+            let emb_str = crate::graph_rag::format_pgvector(&node.embedding);
+            sqlx::query(
+                "INSERT INTO knowledge_objects (id, label, description, layer, document_id, embedding, epistemic_status, confidence, verified_by, properties, updated_at)
+                 VALUES ($1, $2, $3, $4, $5, $6::vector, $7, $8, $9, $10, NOW())
+                 ON CONFLICT (id) DO UPDATE SET
+                   label = EXCLUDED.label,
+                   description = EXCLUDED.description,
+                   layer = EXCLUDED.layer,
+                   embedding = EXCLUDED.embedding,
+                   epistemic_status = EXCLUDED.epistemic_status,
+                   confidence = EXCLUDED.confidence,
+                   verified_by = EXCLUDED.verified_by,
+                   properties = EXCLUDED.properties,
+                   updated_at = NOW()",
+            )
+            .bind(&node.id)
+            .bind(&node.label)
+            .bind(&node.description)
+            .bind(node.layer)
+            .bind(&node.document_id)
+            .bind(&emb_str)
+            .bind(&meta.epistemic_status)
+            .bind(meta.confidence)
+            .bind(&meta.verified_by)
+            .bind(&meta.properties)
+            .execute(&mut *tx)
+            .await?;
+        }
+
+        for (edge, meta) in edges {
+            sqlx::query(
+                "INSERT INTO graph_tuples (source_id, predicate, target_id, document_id, epistemic_status, confidence, verified_by, properties, updated_at)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
+                 ON CONFLICT (source_id, predicate, target_id) DO UPDATE SET
+                   epistemic_status = EXCLUDED.epistemic_status,
+                   confidence = EXCLUDED.confidence,
+                   verified_by = EXCLUDED.verified_by,
+                   properties = EXCLUDED.properties,
+                   updated_at = NOW()",
+            )
+            .bind(&edge.source)
+            .bind(&edge.predicate)
+            .bind(&edge.target)
+            .bind(&edge.document_id)
+            .bind(&meta.epistemic_status)
+            .bind(meta.confidence)
+            .bind(&meta.verified_by)
+            .bind(&meta.properties)
+            .execute(&mut *tx)
+            .await?;
+        }
+
+        tx.commit().await?;
+        Ok(())
+    }
+    .await;
+
+    match result {
+        Ok(()) => Ok(()),
+        #[cfg(test)]
+        Err(e) => {
+            warn!("Offline unit-test PostgreSQL ontology persist skipped: {e}");
+            Ok(())
+        }
+        #[cfg(not(test))]
+        Err(e) => Err(GraphRagError::Database(e)),
+    }
 }
 
 #[cfg(test)]

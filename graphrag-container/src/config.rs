@@ -1,3 +1,4 @@
+use crate::auth::{AuthConfig, AuthConfigError};
 use crate::db::DatabaseConfig;
 use crate::llm_tools::LlmConfig;
 use crate::logging::{LoggingConfig, LoggingError};
@@ -32,6 +33,8 @@ pub enum ConfigError {
     Logging(#[from] LoggingError),
     #[error(transparent)]
     Ontology(#[from] OntologyError),
+    #[error(transparent)]
+    Auth(#[from] AuthConfigError),
 }
 
 #[derive(Debug, Deserialize)]
@@ -45,6 +48,7 @@ pub struct AppConfig {
     pub mcp: McpConfig,
     pub logging: LoggingConfig,
     pub ontology: OntologyConfig,
+    pub auth: AuthConfig,
 }
 
 impl AppConfig {
@@ -80,6 +84,7 @@ impl AppConfig {
         self.mcp.validate()?;
         self.logging.validate()?;
         self.ontology.validate()?;
+        self.auth.validate()?;
 
         if self.server_port == 0 {
             return Err(ConfigError::ZeroServerPort);
@@ -117,7 +122,13 @@ ontology:
     default_hops: 2
     max_hops: 5
     default_max_nodes: 250
-    default_max_edges: 500"#;
+    default_max_edges: 500
+auth:
+  issuer_url: "http://keycloak.k8s/auth/realms/dev"
+  jwks_url: "http://keycloak.k8s/auth/realms/dev/protocol/openid-connect/certs"
+  expected_audience: "graphrag-api"
+  client_id: "graphrag-api"
+  jwks_cache_ttl_seconds: 300"#;
 
     fn clear_env() {
         unsafe {
@@ -153,6 +164,16 @@ ontology:
             mcp: McpConfig::default(),
             logging: LoggingConfig::default(),
             ontology: OntologyConfig::default(),
+            auth: AuthConfig {
+                issuer_url: Url::parse("http://keycloak.k8s/auth/realms/dev").unwrap(),
+                jwks_url: Url::parse(
+                    "http://keycloak.k8s/auth/realms/dev/protocol/openid-connect/certs",
+                )
+                .unwrap(),
+                expected_audience: "graphrag-api".to_string(),
+                client_id: "graphrag-api".to_string(),
+                jwks_cache_ttl_seconds: 300,
+            },
         }
     }
 

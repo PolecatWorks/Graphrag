@@ -171,10 +171,101 @@ fn core_routes(mcp_enabled: bool) -> Router<AppState> {
     }
 }
 
+const READ_ROLES: &[&str] = &["graph:read", "graph:write", "graph:admin"];
+const WRITE_ROLES: &[&str] = &["graph:write", "graph:admin"];
+const ADMIN_ROLES: &[&str] = &["graph:admin"];
+
+/// Builds the production Axum router mounted strictly under `config.api_prefix`
+/// with Keycloak JWKS Bearer authentication and role-based access control per Spec 26.
+pub fn create_router_with_auth(
+    config: &crate::config::AppConfig,
+    verifier: std::sync::Arc<crate::auth::JwksVerifier>,
+) -> Router<AppState> {
+    let public_routes = Router::new().route("/hello", get(hello));
+
+    let mut read_routes = Router::new()
+        .route("/query", post(query_graphrag))
+        .route("/documents", get(browse_documents))
+        .route("/documents/{id}", get(read_document))
+        .route("/nodes", get(browse_nodes))
+        .route("/nodes/{id}", get(read_node))
+        .route("/edges", get(browse_edges))
+        .route("/edges/{source}/{predicate}/{target}", get(read_edge))
+        .route("/communities", get(browse_communities))
+        .route("/communities/{id}", get(read_community))
+        .route("/ontology/join-path", post(find_ontology_join_path))
+        .route("/ontology/subgraph", get(export_ontology_subgraph));
+
+    if config.mcp.enabled {
+        read_routes = read_routes.route("/mcp", post(handle_http_mcp));
+    }
+
+    let read_routes = read_routes.layer(axum::middleware::from_fn_with_state(
+        (verifier.clone(), READ_ROLES),
+        crate::auth::require_any_role_middleware,
+    ));
+
+    let write_routes = Router::new()
+        .route("/ingest", post(ingest_document))
+        .route("/documents", post(add_document))
+        .route("/documents/{id}", axum::routing::put(edit_document))
+        .route("/nodes", post(add_node))
+        .route("/nodes/{id}", axum::routing::put(edit_node))
+        .route("/edges", post(add_edge))
+        .route(
+            "/edges/{source}/{predicate}/{target}",
+            axum::routing::put(edit_edge),
+        )
+        .route("/communities/rebuild", post(rebuild_communities))
+        .route("/communities/{id}", axum::routing::put(edit_community))
+        .route("/ontology/sync-dataset", post(sync_dataset_ontology))
+        .route("/ontology/steward-edge", post(steward_decide_edge))
+        .route("/ontology/steward-field", post(steward_decide_field))
+        .layer(axum::middleware::from_fn_with_state(
+            (verifier.clone(), WRITE_ROLES),
+            crate::auth::require_any_role_middleware,
+        ));
+
+    let admin_routes = Router::new()
+        .route("/documents/{id}", axum::routing::delete(delete_document))
+        .route("/nodes/{id}", axum::routing::delete(delete_node))
+        .route(
+            "/edges/{source}/{predicate}/{target}",
+            axum::routing::delete(delete_edge),
+        )
+        .route("/communities/{id}", axum::routing::delete(delete_community))
+        .layer(axum::middleware::from_fn_with_state(
+            (verifier.clone(), ADMIN_ROLES),
+            crate::auth::require_any_role_middleware,
+        ));
+
+    let protected = read_routes
+        .merge(write_routes)
+        .merge(admin_routes)
+        .layer(axum::middleware::from_fn_with_state(
+            verifier,
+            crate::auth::require_auth_middleware,
+        ));
+
+    let combined = public_routes.merge(protected);
+    let normalized = config.api_prefix.trim_end_matches('/');
+    let router = if normalized.is_empty() || normalized == "/" {
+        combined
+    } else {
+        Router::new()
+            .nest(normalized, combined)
+            .route("/hello", get(hello))
+    };
+
+    router.layer(TraceLayer::new_for_http())
+}
+
+#[allow(dead_code)]
 pub fn create_router_with_config(config: &crate::config::AppConfig) -> Router<AppState> {
     create_router_with_prefix_and_mcp(&config.api_prefix, config.mcp.enabled)
 }
 
+#[allow(dead_code)]
 pub fn create_router_with_prefix_and_mcp(api_prefix: &str, mcp_enabled: bool) -> Router<AppState> {
     let normalized = api_prefix.trim_end_matches('/');
     let prefix = if normalized.is_empty() {
@@ -648,6 +739,19 @@ mod tests {
     use std::sync::Arc;
     use tower::ServiceExt; // for `oneshot`
 
+    fn test_auth_config() -> crate::auth::AuthConfig {
+        crate::auth::AuthConfig {
+            issuer_url: url::Url::parse("http://keycloak.k8s/auth/realms/dev").unwrap(),
+            jwks_url: url::Url::parse(
+                "http://keycloak.k8s/auth/realms/dev/protocol/openid-connect/certs",
+            )
+            .unwrap(),
+            expected_audience: "graphrag-api".to_string(),
+            client_id: "graphrag-api".to_string(),
+            jwks_cache_ttl_seconds: 300,
+        }
+    }
+
     async fn get_test_app_state() -> AppState {
         let db_url = std::env::var("DATABASE_URL")
             .unwrap_or_else(|_| "postgres://postgres:mysecretpassword@localhost:5432/graphrag".to_string());
@@ -666,6 +770,9 @@ mod tests {
                 .connect_lazy("postgres://mock:mock@localhost/mock")
                 .unwrap(),
         };
+
+        let auth = test_auth_config();
+        let auth_verifier = Arc::new(crate::auth::JwksVerifier::new(auth.clone()).unwrap());
 
         let config = Arc::new(AppConfig {
             api_prefix: "/api/graphrag/v1".to_string(),
@@ -687,6 +794,7 @@ mod tests {
             mcp: crate::mcp::McpConfig::default(),
             logging: crate::logging::LoggingConfig::default(),
             ontology: crate::ontology::OntologyConfig::default(),
+            auth,
         });
 
         AppState {
@@ -695,6 +803,7 @@ mod tests {
             llm: Arc::new(crate::llm_tools::LlmClient::new(&config.llm).unwrap()),
             graph_store: GraphStore::default(),
             mcp_server: Arc::new(crate::mcp::server::GraphRagMcpServer::new()),
+            auth_verifier,
         }
     }
 
@@ -703,6 +812,8 @@ mod tests {
             .acquire_timeout(std::time::Duration::from_secs(1))
             .connect_lazy("postgres://mock:mock@localhost/mock")
             .unwrap();
+        let auth = test_auth_config();
+        let auth_verifier = Arc::new(crate::auth::JwksVerifier::new(auth.clone()).unwrap());
         let config = Arc::new(AppConfig {
             api_prefix: "/api/graphrag/v1".to_string(),
             database: DatabaseConfig {
@@ -723,6 +834,7 @@ mod tests {
             mcp: crate::mcp::McpConfig::default(),
             logging: crate::logging::LoggingConfig::default(),
             ontology: crate::ontology::OntologyConfig::default(),
+            auth,
         });
 
         AppState {
@@ -731,6 +843,7 @@ mod tests {
             llm: Arc::new(crate::llm_tools::LlmClient::new(&config.llm).unwrap()),
             graph_store: GraphStore::default(),
             mcp_server: Arc::new(crate::mcp::server::GraphRagMcpServer::new()),
+            auth_verifier,
         }
     }
 
@@ -1785,5 +1898,157 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn test_auth_middleware_enforces_401_403_and_200_by_role() {
+        use base64::Engine;
+        use jsonwebtoken::{Algorithm, EncodingKey, Header, encode, jwk::JwkSet};
+        use rsa::pkcs8::EncodePrivateKey;
+        use rsa::traits::PublicKeyParts;
+        use rsa::{RsaPrivateKey, RsaPublicKey};
+        use std::time::{SystemTime, UNIX_EPOCH};
+
+        let mut rng = rand::thread_rng();
+        let priv_key = RsaPrivateKey::new(&mut rng, 2048).unwrap();
+        let pub_key = RsaPublicKey::from(&priv_key);
+        let pem = priv_key.to_pkcs8_pem(rsa::pkcs8::LineEnding::LF).unwrap();
+        let enc_key = EncodingKey::from_rsa_pem(pem.as_bytes()).unwrap();
+        let jwks: JwkSet = serde_json::from_value(serde_json::json!({
+            "keys": [{
+                "kty": "RSA",
+                "kid": "route-test-kid",
+                "use": "sig",
+                "alg": "RS256",
+                "n": base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(pub_key.n().to_bytes_be()),
+                "e": base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(pub_key.e().to_bytes_be()),
+            }]
+        }))
+        .unwrap();
+
+        let state = mock_app_state();
+        let verifier = Arc::new(crate::auth::JwksVerifier::with_static_jwks(
+            state.config.auth.clone(),
+            jwks,
+        ));
+        let router = create_router_with_auth(&state.config, verifier).with_state(state);
+
+        let sign = |roles: &[&str]| {
+            let exp = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_secs()
+                + 300;
+            let claims = serde_json::json!({
+                "sub": "u-1",
+                "iss": "http://keycloak.k8s/auth/realms/dev",
+                "aud": ["graphrag-api"],
+                "exp": exp,
+                "resource_access": { "graphrag-api": { "roles": roles } }
+            });
+            let mut h = Header::new(Algorithm::RS256);
+            h.kid = Some("route-test-kid".to_string());
+            encode(&h, &claims, &enc_key).unwrap()
+        };
+
+        // 1. Public /hello works without auth
+        let resp = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/graphrag/v1/hello")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+
+        // 2. Protected /query without token -> 401
+        let query_body = serde_json::to_vec(&QueryRequest {
+            question: "What is Apollo?".to_string(),
+        })
+        .unwrap();
+        let resp = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/graphrag/v1/query")
+                    .header("content-type", "application/json")
+                    .body(Body::from(query_body.clone()))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::UNAUTHORIZED);
+
+        // 3. Valid graph:read token succeeds on /query -> 200
+        let read_token = sign(&["graph:read"]);
+        let resp = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/graphrag/v1/query")
+                    .header("content-type", "application/json")
+                    .header("authorization", format!("Bearer {read_token}"))
+                    .body(Body::from(query_body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+
+        // 4. graph:read token rejected on write route POST /ingest -> 403
+        let ingest_body = serde_json::to_vec(&IngestRequest {
+            filename: "doc.md".to_string(),
+            content: "# Test\nHello World".to_string(),
+        })
+        .unwrap();
+        let resp = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/graphrag/v1/ingest")
+                    .header("content-type", "application/json")
+                    .header("authorization", format!("Bearer {read_token}"))
+                    .body(Body::from(ingest_body.clone()))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
+
+        // 5. graph:write token succeeds on POST /ingest -> 200, but rejected on DELETE /nodes/x -> 403
+        let write_token = sign(&["graph:write"]);
+        let resp = router
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/graphrag/v1/ingest")
+                    .header("content-type", "application/json")
+                    .header("authorization", format!("Bearer {write_token}"))
+                    .body(Body::from(ingest_body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+
+        let resp = router
+            .oneshot(
+                Request::builder()
+                    .method("DELETE")
+                    .uri("/api/graphrag/v1/nodes/some_node")
+                    .header("authorization", format!("Bearer {write_token}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::FORBIDDEN);
     }
 }

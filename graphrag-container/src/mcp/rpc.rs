@@ -154,6 +154,18 @@ mod tests {
         let pool = PgPoolOptions::new()
             .connect_lazy("postgres://mock:mock@localhost/mock")
             .unwrap();
+        let auth = crate::auth::AuthConfig {
+            issuer_url: url::Url::parse("http://keycloak.k8s/auth/realms/dev").unwrap(),
+            jwks_url: url::Url::parse(
+                "http://keycloak.k8s/auth/realms/dev/protocol/openid-connect/certs",
+            )
+            .unwrap(),
+            expected_audience: "graphrag-api".to_string(),
+            client_id: "graphrag-api".to_string(),
+            jwks_cache_ttl_seconds: 300,
+        };
+        let auth_verifier = Arc::new(crate::auth::JwksVerifier::new(auth.clone()).unwrap());
+
         let config = Arc::new(AppConfig {
             api_prefix: "/api/graphrag/v1".to_string(),
             database: DatabaseConfig {
@@ -174,6 +186,7 @@ mod tests {
             mcp: McpConfig::default(),
             logging: crate::logging::LoggingConfig::default(),
             ontology: crate::ontology::OntologyConfig::default(),
+            auth,
         });
 
         AppState {
@@ -182,6 +195,7 @@ mod tests {
             llm: Arc::new(crate::llm_tools::LlmClient::new(&config.llm).unwrap()),
             graph_store: GraphStore::default(),
             mcp_server: Arc::new(crate::mcp::server::GraphRagMcpServer::new()),
+            auth_verifier,
         }
     }
 
