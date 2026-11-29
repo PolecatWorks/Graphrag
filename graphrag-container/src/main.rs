@@ -1,15 +1,17 @@
+pub mod auth;
 mod cli;
 mod config;
 mod db;
 pub mod graph_rag;
 pub mod hams_tools;
-pub mod logging;
 mod llm_tools;
+pub mod logging;
 pub mod mcp;
 pub mod ontology;
 mod routes;
 mod state;
 
+use crate::auth::JwksVerifier;
 use crate::graph_rag::GraphStore;
 use crate::hams_tools::HamsHarness;
 use clap::Parser;
@@ -33,6 +35,10 @@ enum BootError {
     Logging(#[from] logging::LoggingError),
     #[error("Database initialization failed: {0}")]
     Database(#[from] db::DatabaseError),
+    #[error("Graph hydration from PostgreSQL failed: {0}")]
+    GraphHydration(#[from] graph_rag::GraphRagError),
+    #[error("Failed to initialize Auth JWKS verifier: {0}")]
+    Auth(#[from] auth::AuthError),
     #[error("Failed to initialize LlmClient: {0}")]
     Llm(#[from] llm_tools::LlmError),
     #[error("Failed to bind to address {address}: {source}")]
@@ -77,6 +83,16 @@ async fn run() -> Result<(), BootError> {
     let pool = db::init_db(&config.database).await?;
     info!("Database connection pool initialized and verified successfully.");
 
+    let graph_store = GraphStore::default();
+    let hydrated = graph_store.hydrate_from_postgres(&pool).await?;
+    info!(
+        "Hydrated GraphStore from PostgreSQL: {} documents, {} nodes, {} edges.",
+        hydrated.documents, hydrated.nodes, hydrated.edges
+    );
+
+    let auth_verifier = Arc::new(JwksVerifier::new(config.auth.clone())?);
+    info!("Keycloak JWKS verifier initialized successfully.");
+
     let llm_client = crate::llm_tools::LlmClient::new(&config.llm)?;
     info!("LLM client initialized successfully.");
 
@@ -87,11 +103,13 @@ async fn run() -> Result<(), BootError> {
         pool,
         config: Arc::new(config),
         llm: Arc::new(llm_client),
-        graph_store: GraphStore::default(),
+        graph_store,
         mcp_server: Arc::new(crate::mcp::server::GraphRagMcpServer::new()),
+        auth_verifier: auth_verifier.clone(),
     };
 
-    let app = routes::create_router_with_config(&app_state.config).with_state(app_state);
+    let app = routes::create_router_with_auth(&app_state.config, auth_verifier)
+        .with_state(app_state);
 
     let listener = tokio::net::TcpListener::bind(&address)
         .await

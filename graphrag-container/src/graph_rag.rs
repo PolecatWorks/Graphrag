@@ -106,9 +106,123 @@ pub struct InMemoryGraph {
     pub edge_meta: BTreeMap<(String, String, String), crate::ontology::OntologyElementMeta>,
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct HydrationStats {
+    pub documents: usize,
+    pub nodes: usize,
+    pub edges: usize,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct GraphStore {
     pub memory: Arc<RwLock<InMemoryGraph>>,
+}
+
+impl GraphStore {
+    /// Hydrates in-memory graph and ontology metadata from PostgreSQL at startup so pod restarts
+    /// never lose documents, entities, `FORBIDDEN_JOIN` constraints, or verified statistical profiles.
+    pub async fn hydrate_from_postgres(
+        &self,
+        pool: &PgPool,
+    ) -> Result<HydrationStats, GraphRagError> {
+        use sqlx::Row;
+
+        let doc_rows = sqlx::query("SELECT id, content FROM graph_documents")
+            .fetch_all(pool)
+            .await?;
+
+        let node_rows = sqlx::query(
+            "SELECT id, label, description, layer, document_id, embedding::TEXT AS emb_text,
+                    epistemic_status, confidence, verified_by, properties
+             FROM knowledge_objects",
+        )
+        .fetch_all(pool)
+        .await?;
+
+        let edge_rows = sqlx::query(
+            "SELECT source_id, predicate, target_id, document_id,
+                    epistemic_status, confidence, verified_by, properties
+             FROM graph_tuples",
+        )
+        .fetch_all(pool)
+        .await?;
+
+        let mut guard = self.memory.write().await;
+
+        for row in &doc_rows {
+            let id: String = row.try_get("id")?;
+            let content: String = row.try_get("content")?;
+            guard.documents.insert(id, content);
+        }
+
+        for row in &node_rows {
+            let id: String = row.try_get("id")?;
+            let label: String = row.try_get("label")?;
+            let description: String = row.try_get("description")?;
+            let layer: i32 = row.try_get("layer")?;
+            let document_id: Option<String> = row.try_get("document_id")?;
+            let emb_text: String = row.try_get("emb_text")?;
+            let embedding: Vec<f32> = serde_json::from_str(&emb_text)?;
+            let epistemic_status: String = row.try_get("epistemic_status")?;
+            let confidence: f64 = row.try_get("confidence")?;
+            let verified_by: Option<String> = row.try_get("verified_by")?;
+            let properties: serde_json::Value = row.try_get("properties")?;
+
+            guard.nodes.insert(
+                id.clone(),
+                KnowledgeObject {
+                    id: id.clone(),
+                    label,
+                    description,
+                    layer,
+                    document_id,
+                    embedding,
+                },
+            );
+            guard.node_meta.insert(
+                id,
+                crate::ontology::OntologyElementMeta {
+                    epistemic_status,
+                    confidence,
+                    verified_by,
+                    properties,
+                },
+            );
+        }
+
+        for row in &edge_rows {
+            let source: String = row.try_get("source_id")?;
+            let predicate: String = row.try_get("predicate")?;
+            let target: String = row.try_get("target_id")?;
+            let document_id: Option<String> = row.try_get("document_id")?;
+            let epistemic_status: String = row.try_get("epistemic_status")?;
+            let confidence: f64 = row.try_get("confidence")?;
+            let verified_by: Option<String> = row.try_get("verified_by")?;
+            let properties: serde_json::Value = row.try_get("properties")?;
+
+            guard.edges.insert(GraphTuple {
+                source: source.clone(),
+                predicate: predicate.clone(),
+                target: target.clone(),
+                document_id,
+            });
+            guard.edge_meta.insert(
+                (source, predicate, target),
+                crate::ontology::OntologyElementMeta {
+                    epistemic_status,
+                    confidence,
+                    verified_by,
+                    properties,
+                },
+            );
+        }
+
+        Ok(HydrationStats {
+            documents: doc_rows.len(),
+            nodes: node_rows.len(),
+            edges: edge_rows.len(),
+        })
+    }
 }
 
 /// Normalizes an entity name or identifier into a canonical snake_case slug.
@@ -325,6 +439,89 @@ pub fn parse_extraction_json(
 }
 
 /// Deterministically extracts Knowledge Objects and Graph Tuples from markdown sections and key phrases.
+/// Extracts domain-agnostic capitalized proper-noun phrases (2+ tokens) and uppercase acronyms (3+ chars).
+fn extract_capitalized_entities(text: &str) -> Vec<(String, &'static str)> {
+    const CONNECTOR_WORDS: &[&str] = &["of", "the", "for", "and", "in", "on"];
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut results: Vec<(String, &'static str)> = Vec::new();
+
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        let tokens: Vec<&str> = trimmed.split_whitespace().collect();
+        let mut idx = 0;
+        while idx < tokens.len() {
+            let clean = tokens[idx].trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '.');
+            if clean.is_empty() {
+                idx += 1;
+                continue;
+            }
+
+            // Detect uppercase acronyms like NASA, MIT, SQL (3+ uppercase letters)
+            let alpha_only: String = clean.chars().filter(|c| c.is_ascii_alphabetic()).collect();
+            if alpha_only.len() >= 3 && alpha_only.chars().all(|c| c.is_ascii_uppercase()) {
+                let norm = normalize_entity_id(&alpha_only);
+                if seen.insert(norm) {
+                    results.push((alpha_only, "Organization"));
+                }
+                idx += 1;
+                continue;
+            }
+
+            // Detect capitalized multi-word proper-noun phrases (e.g. "Apollo 11", "Massachusetts Institute of Technology")
+            let starts_upper = clean.chars().next().is_some_and(|c| c.is_ascii_uppercase());
+            if starts_upper {
+                let mut phrase = vec![clean.trim_end_matches(&[',', ';', ':', ')', ']'][..])];
+                let mut end = idx + 1;
+                while end < tokens.len() && phrase.len() < 6 {
+                    let prev_ended_sentence = tokens[end - 1].ends_with('.')
+                        && tokens[end - 1].len() > 2;
+                    if prev_ended_sentence {
+                        break;
+                    }
+                    let next_raw = tokens[end];
+                    let next_clean =
+                        next_raw.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '.');
+                    let next_starts_upper = next_clean
+                        .chars()
+                        .next()
+                        .is_some_and(|c| c.is_ascii_uppercase() || c.is_ascii_digit());
+                    if next_starts_upper {
+                        phrase.push(next_clean.trim_end_matches(&[',', ';', ':', ')', ']'][..]));
+                        end += 1;
+                    } else if CONNECTOR_WORDS.contains(&next_clean.to_ascii_lowercase().as_str())
+                        && end + 1 < tokens.len()
+                        && tokens[end + 1]
+                            .trim_matches(|c: char| !c.is_ascii_alphanumeric())
+                            .chars()
+                            .next()
+                            .is_some_and(|c| c.is_ascii_uppercase())
+                    {
+                        phrase.push(next_clean);
+                        end += 1;
+                    } else {
+                        break;
+                    }
+                }
+                if phrase.len() >= 2 {
+                    let candidate = phrase.join(" ").trim_end_matches('.').to_string();
+                    let norm = normalize_entity_id(&candidate);
+                    if norm.len() >= 3 && seen.insert(norm) {
+                        results.push((candidate, "Entity"));
+                    }
+                    idx = end;
+                    continue;
+                }
+            }
+            idx += 1;
+        }
+    }
+
+    results
+}
+
 pub fn extract_heuristic_from_markdown(chunk: &str, document_id: &str) -> ExtractionResult {
     let mut nodes = Vec::new();
     let mut edges = Vec::new();
@@ -367,61 +564,40 @@ pub fn extract_heuristic_from_markdown(chunk: &str, document_id: &str) -> Extrac
             embedding: emb,
         });
 
-        // Recognize capitalized multi-word entities and link them to the section's primary entity
-        let known_entities = [
-            ("Project Apollo", "Program"),
-            ("Apollo 11", "Mission"),
-            ("Neil Armstrong", "Astronaut"),
-            ("Buzz Aldrin", "Astronaut"),
-            ("Michael Collins", "Astronaut"),
-            ("John F. Kennedy", "President"),
-            ("Command Module Columbia", "Spacecraft"),
-            ("Lunar Module Eagle", "Spacecraft"),
-            ("Saturn V", "LaunchVehicle"),
-            ("West Point", "University"),
-            ("United States Military Academy", "University"),
-            ("Massachusetts Institute of Technology", "University"),
-            ("Purdue University", "University"),
-            ("NASA", "Organization"),
-        ];
-
-        let chunk_lower = chunk.to_ascii_lowercase();
-        for (entity_name, label) in known_entities {
-            if chunk_lower.contains(&entity_name.to_ascii_lowercase()) {
-                let entity_id = normalize_entity_id(entity_name);
-                if entity_id != primary_id {
-                    let matching_sentences: Vec<&str> = chunk
-                        .split('.')
-                        .map(str::trim)
-                        .filter(|s| {
-                            s.to_ascii_lowercase()
-                                .contains(&entity_name.to_ascii_lowercase())
-                        })
-                        .collect();
-                    let entity_desc = if matching_sentences.is_empty() {
-                        format!("[{}] {} mentioned in {}", canonical_title, entity_name, title)
-                    } else {
-                        format!("[{}] {}.", canonical_title, matching_sentences.join(". "))
-                    };
-                    nodes.push(KnowledgeObject {
-                        id: entity_id.clone(),
-                        label: label.to_string(),
-                        description: entity_desc.clone(),
-                        layer: 0,
-                        document_id: Some(document_id.to_string()),
-                        embedding: compute_embedding_64d(&format!(
-                            "{} {} {}",
-                            entity_name, label, entity_desc
-                        )),
-                    });
-                    edges.push(GraphTuple {
-                        source: primary_id.clone(),
-                        predicate: "MENTIONS".to_string(),
-                        target: entity_id,
-                        document_id: Some(document_id.to_string()),
-                    });
-                }
+        // Extract domain-agnostic capitalized proper-noun phrases and acronyms from the chunk
+        for (entity_name, label) in extract_capitalized_entities(chunk) {
+            let entity_id = normalize_entity_id(&entity_name);
+            if entity_id.is_empty() || entity_id == primary_id {
+                continue;
             }
+            let entity_lower = entity_name.to_ascii_lowercase();
+            let matching_sentences: Vec<&str> = chunk
+                .split('.')
+                .map(str::trim)
+                .filter(|s| s.to_ascii_lowercase().contains(&entity_lower))
+                .collect();
+            let entity_desc = if matching_sentences.is_empty() {
+                format!("[{}] {} mentioned in {}", canonical_title, entity_name, title)
+            } else {
+                format!("[{}] {}.", canonical_title, matching_sentences.join(". "))
+            };
+            nodes.push(KnowledgeObject {
+                id: entity_id.clone(),
+                label: label.to_string(),
+                description: entity_desc.clone(),
+                layer: 0,
+                document_id: Some(document_id.to_string()),
+                embedding: compute_embedding_64d(&format!(
+                    "{} {} {}",
+                    entity_name, label, entity_desc
+                )),
+            });
+            edges.push(GraphTuple {
+                source: primary_id.clone(),
+                predicate: "MENTIONS".to_string(),
+                target: entity_id,
+                document_id: Some(document_id.to_string()),
+            });
         }
     }
 
@@ -981,7 +1157,7 @@ impl GraphStore {
         }
 
         if let Some(ly) = layer {
-            conditions.push(format!("layer = ${}", bind_idx));
+            conditions.push(format!("layer = ${}::int", bind_idx));
             binds.push(ly.to_string());
             bind_idx += 1;
         }
@@ -1494,12 +1670,13 @@ impl GraphStore {
                 .await?;
 
                 let mut guard = self.memory.write().await;
-                if let Some(mut e) = guard.edges.take(&GraphTuple {
-                    source: norm_s.clone(),
-                    predicate: norm_p.clone(),
-                    target: norm_t.clone(),
-                    document_id: None, // document_id isn't in PartialEq for GraphTuple
-                }) {
+                let existing = guard
+                    .edges
+                    .iter()
+                    .find(|e| e.source == norm_s && e.predicate == norm_p && e.target == norm_t)
+                    .cloned();
+                if let Some(mut e) = existing {
+                    guard.edges.remove(&e);
                     e.document_id = final_doc;
                     guard.edges.insert(e);
                 }
