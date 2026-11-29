@@ -2,6 +2,8 @@
 
 This directory contains the foundational Product Requirements Documents that describe the domain concepts, features, and architectures for the system.
 
+> **Authoring Standard**: All new or refreshed PRDs must follow [`PRD_TEMPLATE.md`](./PRD_TEMPLATE.md) and the document taxonomy in [`AGENTS.md`](../../AGENTS.md).
+
 ## Foundational PRDs
 * [Backend Foundations](./backend-foundations-prd.md)
 * [GitHub CI, Multi-Arch Docker Publish & Ephemeral Integration Testing](./ci-cd-container-integration-prd.md)
