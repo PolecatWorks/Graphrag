@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.5.1 (Python 3.14.10 on linux)" generated="2026-11-29T17:11:46.940490" rpa="false" schemaversion="5">
+<suite id="s1" name="Robot-Tests" source="/tmp/robot-tests">
+<suite id="s1-s1" name="Tests" source="/tmp/robot-tests/tests">
+<suite id="s1-s1-s1" name="01 Health And Foundation" source="/tmp/robot-tests/tests/01_health_and_foundation.robot">
+<test id="s1-s1-s1-t1" name="Verify HaMS Liveness Probe" line="10">
+<kw name="Verify Hams Liveness" owner="GraphragApiLibrary">
+<msg time="2026-11-29T17:11:47.380594" level="DEBUG">Starting new HTTP connection (1): 10.244.4.91:8079</msg>
+<msg time="2026-11-29T17:11:47.384408" level="DEBUG">http://10.244.4.91:8079 "GET /hams/alive HTTP/1.1" 200 29</msg>
+<doc>Verifies that the HaMS /hams/alive endpoint returns HTTP 200.</doc>
+<status status="PASS" start="2026-11-29T17:11:47.373148" elapsed="0.013101"/>
+</kw>
+<doc>Confirms the HaMS /health/live probe returns HTTP 200 OK.</doc>
+<tag>hams</tag>
+<tag>health</tag>
+<status status="PASS" start="2026-11-29T17:11:47.369198" elapsed="0.017966"/>
+</test>
+<test id="s1-s1-s1-t2" name="Verify HaMS Readiness Probe" line="15">
+<kw name="Verify Hams Readiness" owner="GraphragApiLibrary">
+<msg time="2026-11-29T17:11:47.394556" level="DEBUG">Starting new HTTP connection (1): 10.244.4.91:8079</msg>
+<msg time="2026-11-29T17:11:47.397802" level="DEBUG">http://10.244.4.91:8079 "GET /hams/ready HTTP/1.1" 200 29</msg>
+<doc>Verifies that the HaMS /hams/ready endpoint returns HTTP 200.</doc>
+<status status="PASS" start="2026-11-29T17:11:47.391057" elapsed="0.008017"/>
+</kw>
+<doc>Confirms the HaMS /health/ready probe returns HTTP 200 OK after DB and LLM client initialization.</doc>
+<tag>hams</tag>
+<tag>health</tag>
+<status status="PASS" start="2026-11-29T17:11:47.388447" elapsed="0.011340"/>
+</test>
+<test id="s1-s1-s1-t3" name="Verify HaMS Prometheus Metrics Exposure" line="20">
+<kw name="Verify Hams Metrics" owner="GraphragApiLibrary">
+<msg time="2026-11-29T17:11:47.405035" level="DEBUG">Starting new HTTP connection (1): 10.244.4.91:8079</msg>
+<msg time="2026-11-29T17:11:47.407530" level="DEBUG">http://10.244.4.91:8079 "GET /hams/metrics HTTP/1.1" 200 21</msg>
+<msg time="2026-11-29T17:11:47.408843" level="INFO">${metrics} = No metrics registered</msg>
+<var>${metrics}</var>
+<doc>Verifies that the HaMS /hams/metrics endpoint returns non-empty Prometheus metrics.</doc>
+<status status="PASS" start="2026-11-29T17:11:47.402554" elapsed="0.006407"/>
+</kw>
+<kw name="Should Not Be Empty" owner="BuiltIn">
+<msg time="2026-11-29T17:11:47.411390" level="INFO">Length is 21.</msg>
+<arg>${metrics}</arg>
+<doc>Verifies that the given item is not empty.</doc>
+<status status="PASS" start="2026-11-29T17:11:47.409735" elapsed="0.001854"/>
+</kw>
+<doc>Confirms the HaMS /metrics endpoint exposes Prometheus telemetry.</doc>
+<tag>hams</tag>
+<tag>metrics</tag>
+<status status="PASS" start="2026-11-29T17:11:47.401077" elapsed="0.010885"/>
+</test>
+<test id="s1-s1-s1-t4" name="Verify Axum Hello Endpoint" line="26">
+<kw name="Get Hello Endpoint" owner="GraphragApiLibrary">
+<msg time="2026-11-29T17:11:47.417590" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T17:11:47.422949" level="DEBUG">http://graphrag:80 "GET /hello HTTP/1.1" 200 13</msg>
+<msg time="2026-11-29T17:11:47.425270" level="INFO">${body} = Hello, World!</msg>
+<var>${body}</var>
+<doc>Calls GET /hello on the running Graphrag Axum service.</doc>
+<status status="PASS" start="2026-11-29T17:11:47.414780" elapsed="0.010649"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T17:11:47.427271" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${body}</arg>
+<arg>Hello, World!</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T17:11:47.425930" elapsed="0.001584"/>
+</kw>
+<doc>Confirms the primary Axum HTTP router responds on GET /hello.</doc>
+<tag>api</tag>
+<tag>foundation</tag>
+<status status="PASS" start="2026-11-29T17:11:47.412665" elapsed="0.015216"/>
+</test>
+<test id="s1-s1-s1-t5" name="Verify Axum Configured Prefix Hello Endpoint" line="32">
+<kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
+<msg time="2026-11-29T17:11:47.434309" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T17:11:47.439689" level="DEBUG">http://graphrag:80 "GET /api/graphrag/v1/hello HTTP/1.1" 200 13</msg>
+<msg time="2026-11-29T17:11:47.442293" level="INFO">${response} = Hello, World!</msg>
+<var>${response}</var>
+<arg>/api/graphrag/v1/hello</arg>
+<arg>expected_status=200</arg>
+<doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
+<status status="PASS" start="2026-11-29T17:11:47.431304" elapsed="0.011142"/>
+</kw>
+<kw name="Should Be Equal As Strings" owner="BuiltIn">
+<msg time="2026-11-29T17:11:47.444236" level="DEBUG">Argument types are:
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</msg>
+<arg>${response}</arg>
+<arg>Hello, World!</arg>
+<doc>Fails if objects are unequal after converting them to strings.</doc>
+<status status="PASS" start="2026-11-29T17:11:47.442994" elapsed="0.001525"/>
+</kw>
+<doc>Confirms the primary Axum HTTP router responds on GET /api/graphrag/v1/hello.</doc>
+<tag>api</tag>
+<tag>positive</tag>
+<tag>prefix</tag>
+<status status="PASS" start="2026-11-29T17:11:47.429167" elapsed="0.015752"/>
+</test>
+<test id="s1-s1-s1-t6" name="Verify Axum Negative: Unknown Prefix Returns 404" line="38">
+<kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
+<msg time="2026-11-29T17:11:47.453612" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T17:11:47.458691" level="DEBUG">http://graphrag:80 "GET /api/unknown-service/v1/hello HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T17:11:47.460204" level="INFO">${response} = </msg>
+<var>${response}</var>
+<arg>/api/unknown-service/v1/hello</arg>
+<arg>expected_status=404</arg>
+<doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
+<status status="PASS" start="2026-11-29T17:11:47.448234" elapsed="0.012100"/>
+</kw>
+<doc>Confirms that requests to non-existent API prefixes return HTTP 404.</doc>
+<tag>api</tag>
+<tag>negative</tag>
+<tag>prefix</tag>
+<status status="PASS" start="2026-11-29T17:11:47.446233" elapsed="0.014480"/>
+</test>
+<test id="s1-s1-s1-t7" name="Verify Axum Negative: Incomplete Prefix Path Returns 404" line="43">
+<kw name="Get Prefix Endpoint" owner="GraphragApiLibrary">
+<msg time="2026-11-29T17:11:47.466454" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T17:11:47.471273" level="DEBUG">http://graphrag:80 "GET /api/graphrag/hello HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T17:11:47.472731" level="INFO">${response} = </msg>
+<var>${response}</var>
+<arg>/api/graphrag/hello</arg>
+<arg>expected_status=404</arg>
+<doc>Calls a specific path on the running Graphrag Axum service and asserts the status.</doc>
+<status status="PASS" start="2026-11-29T17:11:47.464016" elapsed="0.008841"/>
+</kw>
+<doc>Confirms that requests with missing path segments return HTTP 404.</doc>
+<tag>api</tag>
+<tag>negative</tag>
+<tag>prefix</tag>
+<status status="PASS" start="2026-11-29T17:11:47.462224" elapsed="0.011063"/>
+</test>
+<doc>Verifies HaMS sidecar health/metrics probes and foundational Axum endpoints on a running Graphrag instance.</doc>
+<status status="PASS" start="2026-11-29T17:11:47.123948" elapsed="0.351018"/>
+</suite>
+<suite id="s1-s1-s2" name="02 Graph Rag Baseline" source="/tmp/robot-tests/tests/02_graph_rag_baseline.robot">
+<kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
+<msg time="2026-11-29T17:11:47.503079" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T17:11:47.508026" level="DEBUG">http://graphrag:80 "POST /ingest HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T17:11:47.508928" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</msg>
+<msg time="2026-11-29T17:11:47.511463" level="DEBUG">Traceback (most recent call last):
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 102, in load_baseline_markdown_directory
+    results.append(self.load_markdown_file(path))
+                   ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 84, in load_markdown_file
+    raise AssertionError(
+        f"Failed to ingest markdown file {filename} at {url}: status={resp.status_code}, body={resp.text}"
+    )
+AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</msg>
+<arg>${BASELINE_DATA_DIR}</arg>
+<doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
+<status status="FAIL" start="2026-11-29T17:11:47.499556" elapsed="0.012170">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</kw>
+<test id="s1-s1-s2-t1" name="Single-Hop Query: Apollo 11 Command Module Pilot" line="16">
+<doc>Verifies Graphrag accurately answers who piloted the Command Module Columbia and remained in lunar orbit.</doc>
+<tag>graphrag</tag>
+<tag>ragas</tag>
+<tag>single-hop</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.512040" elapsed="0.002102">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<test id="s1-s1-s2-t2" name="Multi-Hop Query: Presidential Goal Fulfilled By Apollo 11 Crew" line="30">
+<doc>Traverses across Project Apollo, JFK, and the Apollo 11 crew to verify multi-hop synthesis.</doc>
+<tag>graphrag</tag>
+<tag>multi-hop</tag>
+<tag>ragas</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.515313" elapsed="0.002111">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<test id="s1-s1-s2-t3" name="Multi-Hop Query: West Point Graduates On Apollo 11" line="44">
+<doc>Synthesizes biographical facts across Buzz Aldrin and Michael Collins markdown documents.</doc>
+<tag>graphrag</tag>
+<tag>multi-hop</tag>
+<tag>ragas</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.518655" elapsed="0.001804">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
+<doc>Deletes all documents ingested during the suite in [Teardown].</doc>
+<status status="PASS" start="2026-11-29T17:11:47.522247" elapsed="0.000386"/>
+</kw>
+<doc>Loads the baseline Apollo 11 markdown dataset into the running Graphrag API, executes single-hop and multi-hop queries, and evaluates AI responses using Ragas.</doc>
+<status status="FAIL" start="2026-11-29T17:11:47.477635" elapsed="0.045149">Suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</suite>
+<suite id="s1-s1-s3" name="03 Graph Rag Bread Api" source="/tmp/robot-tests/tests/03_graph_rag_bread_api.robot">
+<kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
+<msg time="2026-11-29T17:11:47.537832" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T17:11:47.542938" level="DEBUG">http://graphrag:80 "POST /ingest HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T17:11:47.543898" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</msg>
+<msg time="2026-11-29T17:11:47.546079" level="DEBUG">Traceback (most recent call last):
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 102, in load_baseline_markdown_directory
+    results.append(self.load_markdown_file(path))
+                   ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 84, in load_markdown_file
+    raise AssertionError(
+        f"Failed to ingest markdown file {filename} at {url}: status={resp.status_code}, body={resp.text}"
+    )
+AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</msg>
+<arg>${BASELINE_DATA_DIR}</arg>
+<doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
+<status status="FAIL" start="2026-11-29T17:11:47.534869" elapsed="0.011402">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</kw>
+<test id="s1-s1-s3-t1" name="BREAD Operations: Documents Resource" line="16">
+<doc>Exercises Browse, Read, Edit, Add, Delete across /documents endpoints.</doc>
+<tag>bread</tag>
+<tag>documents</tag>
+<tag>graphrag</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.546568" elapsed="0.001394">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<test id="s1-s1-s3-t2" name="BREAD Operations: Nodes Resource" line="41">
+<doc>Exercises Browse, Read, Edit, Add, Delete across /nodes endpoints.</doc>
+<tag>bread</tag>
+<tag>graphrag</tag>
+<tag>nodes</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.548834" elapsed="0.001722">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<test id="s1-s1-s3-t3" name="BREAD Operations: Edges Resource" line="66">
+<doc>Exercises Browse, Read, Edit, Add, Delete across /edges endpoints.</doc>
+<tag>bread</tag>
+<tag>edges</tag>
+<tag>graphrag</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.551507" elapsed="0.001525">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<test id="s1-s1-s3-t4" name="BREAD Operations: Communities Resource" line="88">
+<doc>Exercises Browse, Read, Edit, and Rebuild across /communities endpoints.</doc>
+<tag>bread</tag>
+<tag>communities</tag>
+<tag>graphrag</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.554088" elapsed="0.001793">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<test id="s1-s1-s3-t5" name="BREAD Impact On Graphrag Query Answering" line="109">
+<doc>Verifies that adding a new node and edge via BREAD immediately reflects in subsequent /query answers.</doc>
+<tag>bread</tag>
+<tag>graphrag</tag>
+<tag>query</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.556816" elapsed="0.001889">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
+<doc>Deletes all documents ingested during the suite in [Teardown].</doc>
+<status status="PASS" start="2026-11-29T17:11:47.560261" elapsed="0.001062"/>
+</kw>
+<doc>End-to-End integration test suite for Graph RAG Browse, Read, Edit, Add, Delete (BREAD) REST APIs.</doc>
+<status status="FAIL" start="2026-11-29T17:11:47.525766" elapsed="0.035724">Suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</suite>
+<suite id="s1-s1-s4" name="04 Graph Rag Mcp" source="/tmp/robot-tests/tests/04_graph_rag_mcp.robot">
+<kw name="Load Baseline Markdown Directory" owner="GraphragApiLibrary" type="SETUP">
+<msg time="2026-11-29T17:11:47.639568" level="DEBUG">Starting new HTTP connection (1): graphrag:80</msg>
+<msg time="2026-11-29T17:11:47.646005" level="DEBUG">http://graphrag:80 "POST /ingest HTTP/1.1" 404 0</msg>
+<msg time="2026-11-29T17:11:47.646945" level="FAIL">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</msg>
+<msg time="2026-11-29T17:11:47.648376" level="DEBUG">Traceback (most recent call last):
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 102, in load_baseline_markdown_directory
+    results.append(self.load_markdown_file(path))
+                   ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/tmp/robot-tests/lib/GraphragApiLibrary.py", line 84, in load_markdown_file
+    raise AssertionError(
+        f"Failed to ingest markdown file {filename} at {url}: status={resp.status_code}, body={resp.text}"
+    )
+AssertionError: Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</msg>
+<arg>${BASELINE_DATA_DIR}</arg>
+<doc>Loads all .md files in the given directory (sorted alphabetically) into Graphrag.</doc>
+<status status="FAIL" start="2026-11-29T17:11:47.636770" elapsed="0.011818">Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</kw>
+<test id="s1-s1-s4-t1" name="MCP Protocol Handshake and Discovery" line="14">
+<doc>Verifies initialize, ping, notifications/initialized, and tools/list via JSON-RPC 2.0.</doc>
+<tag>handshake</tag>
+<tag>mcp</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.648872" elapsed="0.001508">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<test id="s1-s1-s4-t2" name="MCP Baseline Tool: Hello" line="67">
+<doc>Verifies canonical hello smoke-test tool with greeting and error behavior.</doc>
+<tag>hello</tag>
+<tag>mcp</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.651199" elapsed="0.001812">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<test id="s1-s1-s4-t3" name="MCP BREAD Lifecycle: Documents" line="82">
+<doc>Exercises document BREAD tools over MCP JSON-RPC.</doc>
+<tag>bread</tag>
+<tag>documents</tag>
+<tag>mcp</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.654288" elapsed="0.001498">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<test id="s1-s1-s4-t4" name="MCP BREAD Lifecycle: Nodes and Edges" line="117">
+<doc>Exercises node and edge BREAD tools over MCP JSON-RPC.</doc>
+<tag>bread</tag>
+<tag>edges</tag>
+<tag>mcp</tag>
+<tag>nodes</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.656688" elapsed="0.001719">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<test id="s1-s1-s4-t5" name="MCP Pipeline Query Tool" line="152">
+<doc>Exercises graphrag_query tool to verify end-to-end RAG reasoning over MCP.</doc>
+<tag>mcp</tag>
+<tag>pipeline</tag>
+<tag>query</tag>
+<status status="FAIL" start="2026-11-29T17:11:47.659325" elapsed="0.001497">Parent suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</test>
+<kw name="Cleanup Ingested Documents" owner="GraphragApiLibrary" type="TEARDOWN">
+<doc>Deletes all documents ingested during the suite in [Teardown].</doc>
+<status status="PASS" start="2026-11-29T17:11:47.662409" elapsed="0.000997"/>
+</kw>
+<doc>End-to-End integration test suite for Graph RAG Model Context Protocol (MCP) Service.</doc>
+<status status="FAIL" start="2026-11-29T17:11:47.564272" elapsed="0.099296">Suite setup failed:
+Failed to ingest markdown file 01_apollo_program.md at http://graphrag:80/ingest: status=404, body=</status>
+</suite>
+<status status="FAIL" start="2026-11-29T17:11:47.119491" elapsed="0.547192"/>
+</suite>
+<status status="FAIL" start="2026-11-29T17:11:46.944426" elapsed="0.725006"/>
+</suite>
+<statistics>
+<total>
+<stat pass="7" fail="13" skip="0">All Tests</stat>
+</total>
+<tag>
+<stat pass="4" fail="0" skip="0">api</stat>
+<stat pass="0" fail="7" skip="0">bread</stat>
+<stat pass="0" fail="1" skip="0">communities</stat>
+<stat pass="0" fail="2" skip="0">documents</stat>
+<stat pass="0" fail="2" skip="0">edges</stat>
+<stat pass="1" fail="0" skip="0">foundation</stat>
+<stat pass="0" fail="8" skip="0">graphrag</stat>
+<stat pass="3" fail="0" skip="0">hams</stat>
+<stat pass="0" fail="1" skip="0">handshake</stat>
+<stat pass="2" fail="0" skip="0">health</stat>
+<stat pass="0" fail="1" skip="0">hello</stat>
+<stat pass="0" fail="5" skip="0">mcp</stat>
+<stat pass="1" fail="0" skip="0">metrics</stat>
+<stat pass="0" fail="2" skip="0">multi-hop</stat>
+<stat pass="2" fail="0" skip="0">negative</stat>
+<stat pass="0" fail="2" skip="0">nodes</stat>
+<stat pass="0" fail="1" skip="0">pipeline</stat>
+<stat pass="1" fail="0" skip="0">positive</stat>
+<stat pass="3" fail="0" skip="0">prefix</stat>
+<stat pass="0" fail="2" skip="0">query</stat>
+<stat pass="0" fail="3" skip="0">ragas</stat>
+<stat pass="0" fail="1" skip="0">single-hop</stat>
+</tag>
+<suite>
+<stat name="Robot-Tests" id="s1" pass="7" fail="13" skip="0">Robot-Tests</stat>
+<stat name="Tests" id="s1-s1" pass="7" fail="13" skip="0">Robot-Tests.Tests</stat>
+<stat name="01 Health And Foundation" id="s1-s1-s1" pass="7" fail="0" skip="0">Robot-Tests.Tests.01 Health And Foundation</stat>
+<stat name="02 Graph Rag Baseline" id="s1-s1-s2" pass="0" fail="3" skip="0">Robot-Tests.Tests.02 Graph Rag Baseline</stat>
+<stat name="03 Graph Rag Bread Api" id="s1-s1-s3" pass="0" fail="5" skip="0">Robot-Tests.Tests.03 Graph Rag Bread Api</stat>
+<stat name="04 Graph Rag Mcp" id="s1-s1-s4" pass="0" fail="5" skip="0">Robot-Tests.Tests.04 Graph Rag Mcp</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>
