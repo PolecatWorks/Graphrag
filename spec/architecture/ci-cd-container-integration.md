@@ -107,8 +107,8 @@ flowchart TD
   - Gated by `.Values.virtualService.enabled` (default `false`, `hosts: ["ai.k8s"]`, `gateways: ["istio-ingress/k8s-gateway", "mesh"]`, `apiPrefix: "/api/graphrag/v1"`).
   - Routes requests matching `uri.prefix: {{ .Values.virtualService.apiPrefix }}` directly to the GraphRAG Kubernetes `Service` on `.Values.service.port` without `rewrite` rules, matching `api_prefix: "/api/graphrag/v1"` in `configs/config.yaml`.
 - **HaMS Health Probes in `deployment.yaml`:**
-  - **Liveness Probe:** `HTTP GET /health/alive` on port `hams` (`8079`).
-  - **Readiness Probe:** `HTTP GET /health/ready` on port `hams` (`8079`).
+  - **Liveness Probe:** `HTTP GET /hams/alive` on port `hams` (`8079`).
+  - **Readiness Probe:** `HTTP GET /hams/ready` on port `hams` (`8079`).
 - **Helm CI Workflows:**
   1. **`.github/workflows/helm-ci-pr.yaml` (`on: pull_request`):**
      - Uses `dorny/paths-filter@v3` on `charts/**` and `.github/workflows/helm-ci-*.yaml`.

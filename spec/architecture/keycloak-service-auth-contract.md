@@ -70,7 +70,7 @@ flowchart LR
 ```
 
 ### 3. Service Account Integration (`graphrag-sa`)
-- Used for machine-to-machine interactions when GraphRAG queries database engines or Kafka topics.
+- Used for machine-to-machine interactions when GraphRAG invokes downstream ecosystem services (such as `data-engine`).
 - Confidential client with credentials managed via ExternalSecrets.
 
 ### 4. Ecosystem Realm Groups (`DataAgentAdmins` & `DataAgentUsers`)

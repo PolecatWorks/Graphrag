@@ -16,8 +16,7 @@ flowchart TD
     end
 
     subgraph "Phase 2: Storage & Graph Construction"
-        RelDB[(PostgreSQL\nRelational Data)]
-        AGE[(Apache AGE\nGraph Engine)]
+        RelDB[(PostgreSQL\ngraph_documents,\nknowledge_objects,\ngraph_tuples)]
         VecDB[(pgvector\nEmbeddings)]
     end
 
@@ -29,7 +28,7 @@ flowchart TD
     subgraph "Phase 4: Querying"
         UserQuery[User Request]
         QueryAnalyzer[Query Router / Analyzer]
-        Cypher[Cypher Graph Traversal]
+        GraphTraversal[SQL / Recursive Graph Traversal]
         VectorSearch[Semantic Vector Search]
         Synthesizer[LLM Synthesizer]
     end
@@ -37,19 +36,18 @@ flowchart TD
     MD --> Chunker
     Chunker -->|Text Chunks| LLMExtract
     LLMExtract -->|Structured Output:\nNodes (Knowledge Objects)\nEdges (Graph Tuples)| RelDB
-    RelDB -.-> AGE
     RelDB -.-> VecDB
 
-    AGE --> GraphClustering
+    RelDB --> GraphClustering
     GraphClustering --> LLMSummarize
-    LLMSummarize -->|Summary Nodes & Hierarchy Edges| AGE
+    LLMSummarize -->|Summary Nodes & Hierarchy Edges| RelDB
     LLMSummarize -->|Summary Embeddings| VecDB
 
     UserQuery --> QueryAnalyzer
     QueryAnalyzer --> VectorSearch
-    QueryAnalyzer --> Cypher
+    QueryAnalyzer --> GraphTraversal
     VectorSearch --> Synthesizer
-    Cypher --> Synthesizer
+    GraphTraversal --> Synthesizer
     Synthesizer -->|Final Answer| UserQuery
 ```
 
@@ -65,12 +63,11 @@ flowchart TD
   - **Graph Tuples (Edges):** The LLM must extract relationships between these objects in the form of tuples (Source Node, Relationship Type/Predicate, Target Node).
 - **Idempotency:** Re-ingesting the same document should update or merge nodes/edges rather than creating duplicates.
 
-### 2. Graph Storage (Apache AGE + pgvector)
+### 2. Graph Storage (PostgreSQL + `pgvector`)
 **Objective:** Persist the extracted entities in a way that supports both semantic similarity search and structural graph traversal.
-- **Storage Backend:** We utilize PostgreSQL as the unified storage layer.
-- **Vector Storage:** The textual descriptions of Knowledge Objects (and later, community summaries) are embedded and stored in standard Postgres tables using the `pgvector` extension for semantic search.
-- **Graph Engine:** We leverage the **Apache AGE** extension for Postgres to store the Nodes and Edges. This allows us to use OpenCypher queries to traverse the graph (e.g., finding all concepts connected to "Entity X" within 2 hops) directly within our relational database.
-- **Data Synchronization:** The system must maintain consistency between the standard relational/vector tables and the AGE graph structures (if stored separately) or utilize a unified schema supported by AGE.
+- **Storage Backend:** We utilize PostgreSQL as the unified storage layer (`graph_documents`, `knowledge_objects`, `graph_tuples`, and community tables).
+- **Vector Storage:** The textual descriptions of Knowledge Objects (and community summaries) are embedded and stored in PostgreSQL using the `pgvector` extension for semantic similarity search.
+- **Graph Traversal:** Directed edges (`graph_tuples`) and nodes (`knowledge_objects`) are stored in indexed relational tables, supporting multi-hop traversal and ontology join-path planning directly in PostgreSQL with transactional consistency.
 
 ### 3. Hierarchical Knowledge (Layers & Communities)
 **Objective:** Enable the system to answer broad, global queries ("What are the main themes?") by summarizing dense local graphs.
@@ -84,10 +81,10 @@ flowchart TD
 
 ### 4. Baseline Evaluation Data & Integration Testing (`make test-robot` + Ragas)
 **Objective:** Ensure the Graph RAG pipeline can be empirically tested for accuracy and regression via automated Robot Framework integration suites (`make test-robot`) and **Ragas** RAG evaluation metrics.
-- **Dataset:** Curated interconnected markdown documents stored in `tests/data/graph_rag_baseline/` (`01_apollo_program.md` through `05_john_f_kennedy.md`).
+- **Dataset:** Curated interconnected markdown documents stored in `integration-tests/data/` (`01_apollo_program.md` through `05_john_f_kennedy.md`).
 - **Integration Test Harness (`make test-robot`):** Executed via `make test-robot` (`./integration-tests/run-tests-local.sh` running Robot Framework `.robot` suites under `integration-tests/tests/`) against an already-running Graphrag service:
-  1. **Load Markdown Files:** Upload/ingest the `.md` files from `tests/data/graph_rag_baseline/` via the running Graphrag ingestion API.
-  2. **Graph & Vector Verification:** Query the Graphrag APIs to verify that Knowledge Objects (nodes) and Graph Tuples (edges) were extracted and stored in Apache AGE and `pgvector`.
+  1. **Load Markdown Files:** Upload/ingest the `.md` files from `integration-tests/data/` via the running Graphrag ingestion API.
+  2. **Graph & Vector Verification:** Query the Graphrag APIs to verify that Knowledge Objects (nodes) and Graph Tuples (edges) were extracted and stored in PostgreSQL and `pgvector`.
   3. **AI Question & Response Verification via Ragas (`RagasEvalLibrary.py`):** Issue single-hop and multi-hop natural-language questions against the Graphrag query API and evaluate the returned AI answer and retrieved graph context using **Ragas** (`Faithfulness`, `FactualCorrectness`, `ResponseRelevancy`, and `LLMContextRecall`) against ground-truth reference answers derived from the `.md` files.
   4. **Teardown:** Clean up all ingested test artifacts during `[Teardown]` so test runs remain repeatable and isolated.
 

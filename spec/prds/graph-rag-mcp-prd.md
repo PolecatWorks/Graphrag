@@ -313,7 +313,7 @@ flowchart LR
     E --> F["6. Lifecycle Cleanup\ndocument_delete / node_delete"]
 ```
 
-1. **Handshake & Tool Discovery**: An AI client connects to `POST /api/v1/mcp`, executes `initialize` and `notifications/initialized`, and calls `tools/list` to inspect the 22 registered tools and their `schemars` input schemas.
+1. **Handshake & Tool Discovery**: An AI client connects to `POST /api/v1/mcp`, executes `initialize` and `notifications/initialized`, and calls `tools/list` to inspect the 26 registered tools (`hello`, 2 pipeline, 20 BREAD, and 3 ontology tools) and their `schemars` input schemas.
 2. **Knowledge Ingestion**: The agent ingests Markdown documents using `document_add` (or `graphrag_ingest`) and verifies ingestion via `document_browse` and `document_read`.
 3. **Semantic & Structural Exploration**: The agent searches for relevant entities using `node_browse` with `semantic_query`, inspects entity neighborhoods with `node_read` and `edge_browse`, and reviews high-level cluster themes using `community_browse` and `community_read`.
 4. **Graph Curation & Enrichment**: When the agent discovers new facts or corrections during a conversation, it directly mutates the graph via `node_add`, `node_edit`, `edge_add`, and `edge_edit`, and optionally triggers `community_rebuild` or `community_edit`.
@@ -326,7 +326,7 @@ flowchart LR
 
 ### 1. Rust Unit & Integration Tests (`cargo test`)
 - **Configuration Validation (`src/mcp/mod.rs`)**: Unit tests verifying `McpConfig::validate()` rejects empty `api_prefix`, `api_prefix` not starting with `'/'`, empty `server_name`, and empty `instructions` with typed `McpError` variants.
-- **JSON-RPC 2.0 Protocol Tests (`src/mcp/rpc.rs`)**: Unit tests covering `initialize`, `notifications/initialized` (`204 No Content`), `ping`, `tools/list` (verifying all 22 tool schemas), missing `method` (`-32600`), unknown `method` (`-32601`), missing `params.name` (`-32602`), and unknown tool (`isError: true`).
+- **JSON-RPC 2.0 Protocol Tests (`src/mcp/rpc.rs`)**: Unit tests covering `initialize`, `notifications/initialized` (`204 No Content`), `ping`, `tools/list` (verifying all registered tool schemas), missing `method` (`-32600`), unknown `method` (`-32601`), missing `params.name` (`-32602`), and unknown tool (`isError: true`).
 - **Tool Handler Tests (`src/mcp/server.rs`)**: Unit and integration tests verifying `hello` (greeting, whitespace trimming, empty name error), `graphrag_ingest`, `graphrag_query`, and full BREAD cycles across `document_*`, `node_*`, `edge_*`, and `community_*`.
 
 ### 2. Robot Framework Integration Suite (`make test-robot`)
@@ -340,6 +340,6 @@ flowchart LR
 
 ## Acceptance Criteria
 1. `POST /mcp` and `POST /api/v1/mcp` respond to standard MCP JSON-RPC 2.0 requests (`initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`).
-2. `tools/list` returns auto-generated `schemars` Draft-07 JSON schemas for `hello`, `graphrag_ingest`, `graphrag_query`, and all 19 BREAD tools (`document_*`, `node_*`, `edge_*`, `community_*`).
+2. `tools/list` returns auto-generated `schemars` Draft-07 JSON schemas for `hello`, `graphrag_ingest`, `graphrag_query`, all 20 BREAD tools (`document_*`, `node_*`, `edge_*`, `community_*`), and the 3 ontology tools.
 3. `McpConfig` and `McpError` strictly adhere to `AGENTS.md` (typed `thiserror::Error` enums, delegated fail-fast validation in `AppConfig::validate()`, zero `Result<_, String>` in domain modules, zero runtime `std::env::var`).
 4. All `cargo test` unit tests and `make test-robot` Robot Framework integration suites pass cleanly.
