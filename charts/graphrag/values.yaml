@@ -37,7 +37,7 @@ config: {}
 virtualService:
   enabled: false
   hosts:
-    - ai.k8s
+    - dataagent.k8s
   gateways:
     - istio-ingress/k8s-gateway
     - mesh
