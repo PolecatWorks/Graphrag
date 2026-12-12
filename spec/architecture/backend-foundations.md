@@ -218,6 +218,7 @@ sequenceDiagram
 ```
 
 ## Related Standards
-For development conventions, PR branch guidelines, and server watch mechanics, please refer to the `AGENTS.md` guidelines at the repository root.
+- **Development Conventions & Workflow**: Refer to [`AGENTS.md`](../../AGENTS.md) at the repository root.
+- **Hot-Reloadable Kubernetes Secrets & `hams::watcher`**: Refer to [`secret-hot-reload-contract.md`](./secret-hot-reload-contract.md) for zero-`subPath` mount hygiene, `hams::watcher` integration, and live `PgPool` / `LlmClient` / `M2mTokenClient` credential rotation.
 
 
