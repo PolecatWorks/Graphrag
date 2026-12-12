@@ -36,4 +36,6 @@ This directory contains the detailed technical specifications and Test-Driven De
 *   [24. Epistemic Statistical Traits, Known Confounders & Join-Path Statistical Caveats](./24-epistemic-statistical-traits-and-confounders-spec.md) - `complete`
 *   [25. Bounded Ontology Subgraph Export for Topology Visualization (`GET /ontology/subgraph` & MCP `graphrag_export_subgraph`)](./25-ontology-subgraph-export-spec.md) - `complete`
 *   [26. Keycloak JWKS Authentication, `graphrag-api` Claims Gatekeeper & `graphrag-sa` Service Auth (`src/auth/`)](./26-keycloak-jwks-auth-and-claims-spec.md) - `complete`
+*   [27. `PolecatWorks/hams` Secret File Watcher (`hams::watcher`)](./27-hams-secret-watcher-spec.md) - `draft` *(staged for `PolecatWorks/hams`)*
+*   [28. Graphrag Secret Hot-Reload & Mount Hygiene](./28-secret-hot-reload-and-mount-hygiene-spec.md) - `draft`
 
