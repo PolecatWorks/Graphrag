@@ -166,32 +166,50 @@ Kubelet writes a new timestamped directory and atomically `rename()`s `..data`. 
 ### 5.1 Whitespace Trimming Invariant
 Every backend MUST `.trim()` file-backed credential values (`username`, `password`, `api_key`, `client_secret`) before injecting them into URLs (`Url::set_username`/`Url::set_password`) or HTTP headers. Trailing `\n` characters in Kubernetes Secrets would otherwise percent-encode as `%0A` and fail authentication.
 
-### 5.2 PostgreSQL Pool Rotation (`sqlx::PgPool`)
+### 5.2 PostgreSQL Pool Rotation (`sqlx::PgPool`) & Dual-Role Ownership (`SET ROLE`)
 - Both `sqlx 0.8` and `sqlx 0.9` provide `PgPool::set_connect_options(PgConnectOptions)`.
+- **Dual-Role Ownership (`database.role`)**: To support zero-downtime dual-slot PostgreSQL credentials (`db0_<app>_a` and `db0_<app>_b` inheriting from owner group role `db0_<app>`), every backend `DatabaseConfig` accepts an optional `role: Option<String>` (validated non-empty when present). When configured, `PgConnectOptions` applies `.options([("role", role)])` so every connection (runtime pool AND `sqlx::migrate!`) automatically executes `SET ROLE <role>` during connection startup. Tables, indexes, and sequences created during migrations are therefore always owned by `db0_<app>`, never stranded on `_a` or `_b`. (Note: `SET ROLE db0_<app>` is also a valid no-op when authenticated directly as `db0_<app>` prior to dual-slot cutover.)
 - On receiving a new `SecretSnapshot`:
   1. Re-load `AppConfig` from `(config_path, secrets_dir)` and run `.validate()`.
-  2. Build `new_opts: PgConnectOptions` from the validated connection URL.
+  2. Build `new_opts: PgConnectOptions` from the validated connection URL and optional `database.role`.
   3. **Pre-Swap Verification**: Open one test connection (`PgConnection::connect_with(&new_opts).await`), execute `SELECT 1`, and close it.
-  4. **Atomic Swap**: Only after the probe succeeds, call `pool.set_connect_options(new_opts)` and report `watcher.record_reload_result(Ok(()))`.
-  5. **Failure & Retry**: If reload or probe fails, keep existing live pool options intact, report `watcher.record_reload_result(Err(...))`, and retry with bounded exponential backoff (`2s`, `4s`, `8s`, `16s`, capped at `30s`). A newer `SecretSnapshot` immediately cancels any pending backoff sleep and starts a fresh attempt.
-- **Pool Lifecycle Settings**: Configure `min_connections >= 1`, `idle_timeout`, and `max_lifetime` on `PgPoolOptions` so warm connections ride out propagation windows and old-credential connections recycle cleanly.
+  4. **Atomic Swap**: Only after the probe succeeds, call `pool.set_connect_options(new_opts)` and report `handle.record_reload_result(Ok::<(), &ReloadError>(()))`.
+  5. **Failure & Retry**: If reload or probe fails, keep existing live pool options intact, report `handle.record_reload_result(Err(&err))`, and retry with bounded exponential backoff (`retry_initial_backoff_seconds` → `retry_max_backoff_seconds`, configured explicitly in `secrets_watcher`). A newer `SecretSnapshot` immediately cancels any pending backoff sleep and starts a fresh attempt.
+- **Pool Lifecycle Settings**: Explicitly configure `min_connections`, `idle_timeout_seconds`, and `max_lifetime_seconds` (e.g., `1`, `300`, `1800`) on `PgPoolOptions` (zero hardcoded defaults) so warm connections ride out propagation windows and old-credential connections recycle cleanly onto the new slot.
 
 ### 5.3 LLM & Keycloak M2M Credential Rotation
-- **LLM Clients**: Wrap reloadable clients in `Arc<ArcSwap<LlmClient>>` (from the `arc-swap` crate). On `llm` credential change, build and validate the replacement `LlmClient` and swap via `.store(Arc::new(new_client))`.
+- **LLM Clients**: Wrap internal client state behind `Arc<ArcSwap<...>>` (from the `arc-swap` crate) with an atomic `.reload(&new_cfg.llm)` method so rotated `llm.api_key` values take effect immediately with zero Axum handler changes.
 - **Keycloak M2M (`M2mTokenClient`)**: Store `client_secret` in `Arc<ArcSwap<String>>`. When rotated, swap the secret and clear the cached OAuth2 access token (`*self.cached.write().await = None`) so the next outbound call fetches a token with the updated credential.
 
 ---
 
-## 6. CloudNativePG + ESO Propagation Window (`home-k8s`)
+## 6. CloudNativePG + ESO Dual-Credential Automated Rotation (`home-k8s`, Option B)
 
-In `PolecatWorks/home-k8s`:
-- `ExternalSecret` objects (`db0-*-user` in `dbs`) carry `cnpg.io/reload: "true"`, causing CloudNativePG to run `ALTER ROLE` within seconds of rotation.
-- `PushSecret` copies secrets into `data-agent-dev` on `refreshInterval` (currently `1m0s`), followed by kubelet's projected volume sync (~60s).
+In `PolecatWorks/home-k8s`, true zero-downtime PostgreSQL rotation uses a **Group Owner Role (`db0_<app>`)** plus **Two Login Roles (`db0_<app>_a` and `db0_<app>_b`)** with `inRoles: [db0_<app>]` and `inherit: true`:
 
-During that ~1–2 minute skew window:
-- Existing warm PostgreSQL connections remain authenticated and continue serving queries (hence `min_connections >= 1`).
-- Any newly opened connection during the skew window may fail with Postgres `28P01` (`invalid_password`) until kubelet swaps `..data` and `hams::watcher` updates `PgPool`.
-- **Cluster Recommendation**: Lower `PushSecret.spec.refreshInterval` in `home-k8s` (`base/data-agent-dev/push-db0-secret.yaml`) from `1m0s` to `15s` to minimize the skew window. For strict zero-error rotation under bursty connection scaling, a future increment may introduce dual-role (blue/green) DB credentials or PgBouncer.
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Job as Rotation CronJob (dbs ns)
+    participant ESO as ESO (dbs ns)
+    participant CNPG as CloudNativePG (db0)
+    participant Push as Active-Slot Pointer + PushSecret
+    participant Kubelet as Kubelet Volume Sync
+    participant App as Rust App (hams::watcher)
+
+    Job->>ESO: 1. Rotate STANDBY slot (annotate force-sync on db0-<app>-user-<standby>)
+    ESO->>CNPG: Updates standby Secret (cnpg.io/reload=true) -> ALTER ROLE db0_<app>_<standby>
+    Job->>Push: 2. Flip active slot pointer (_a <-> _b) without Flux drift conflict
+    Push->>Kubelet: Replaces <app-ns>/db0-<app>-user (username + password)
+    Kubelet->>App: Atomic ..data symlink swap in /etc/<app>/secrets
+    App->>CNPG: Probes PgConnection (new slot + role=db0_<app>) -> SELECT 1 OK
+    App->>App: pool.set_connect_options(new_opts) + record_reload_result(Ok(()))
+    Job->>CNPG: 3. Wait for pool max_lifetime drain & verify 0 sessions on old role
+    Job->>ESO: 4. Optional revoke old slot password (or terminate idle sessions on incident)
+```
+
+- **Role Hierarchy (`cnpg-db0.yaml`)**: `db0_<app>` owns database `<app>` and all existing objects (`login: false` once cutover finishes); `db0_<app>_a` and `db0_<app>_b` both have `login: true`, `inherit: true`, `inRoles: [db0_<app>]`, backed by separate `ExternalSecret`s (`refreshInterval: "0"`, `cnpg.io/reload: "true"`).
+- **Automated `CronJob` Rotation (Option B)**: A Kubernetes `CronJob` in `dbs` drives the 4-step rotation state machine above against a Flux-compatible active-slot pointer (e.g., an active-slot pointer resource excluded from Flux overwrite or GitOps-reconciled), preserving the exact destination Secret name `db0-<app>-user` in consumer namespaces (`data-agent-dev`, `dev`) so app Helm charts never change on rotation.
 
 ---
 
@@ -199,8 +217,8 @@ During that ~1–2 minute skew window:
 
 | Repository | Build Spec | Status |
 | :--- | :--- | :--- |
-| `PolecatWorks/hams` | [hams-secret-watcher-spec.md](../specs/27-hams-secret-watcher-spec.md) *(staged here until `PolecatWorks/hams` is attached)* | `draft` |
-| `PolecatWorks/Graphrag` | [28-secret-hot-reload-and-mount-hygiene-spec.md](../specs/28-secret-hot-reload-and-mount-hygiene-spec.md) | `draft` |
+| `PolecatWorks/hams` | `spec/specs/12-secret-watcher-spec.md` (mirror: [27-hams-secret-watcher-spec.md](../specs/27-hams-secret-watcher-spec.md)) | `complete` (PR #66) |
+| `PolecatWorks/Graphrag` | [28-secret-hot-reload-and-mount-hygiene-spec.md](../specs/28-secret-hot-reload-and-mount-hygiene-spec.md) | `complete` |
 | `PolecatWorks/agent-as-data` | `spec/specs/47-secret-hot-reload-and-mount-hygiene-spec.md` | `draft` |
 | `PolecatWorks/Angry-agent` | `spec/specs/05-secret-hot-reload-and-mount-hygiene-spec.md` | `draft` |
 | `PolecatWorks/data-engine` | `spec/specs/17-secrets-plumbing-and-hot-reload-spec.md` | `draft` |

@@ -1,3 +1,4 @@
+use arc_swap::ArcSwap;
 use axum::{
     Json,
     extract::{Request, State},
@@ -88,7 +89,11 @@ impl IntoResponse for AuthError {
                 StatusCode::SERVICE_UNAVAILABLE
             }
         };
-        (status, Json(serde_json::json!({ "error": self.to_string() }))).into_response()
+        (
+            status,
+            Json(serde_json::json!({ "error": self.to_string() })),
+        )
+            .into_response()
     }
 }
 
@@ -147,8 +152,15 @@ impl AuthClaims {
         }
     }
 
-    pub fn require_any_client_role(&self, client_id: &str, roles: &[&str]) -> Result<(), AuthError> {
-        if roles.iter().any(|role| self.has_client_role(client_id, role)) {
+    pub fn require_any_client_role(
+        &self,
+        client_id: &str,
+        roles: &[&str],
+    ) -> Result<(), AuthError> {
+        if roles
+            .iter()
+            .any(|role| self.has_client_role(client_id, role))
+        {
             Ok(())
         } else {
             Err(AuthError::InsufficientRole {
@@ -211,7 +223,11 @@ impl JwksVerifier {
         let alg = header.alg;
         if !matches!(
             alg,
-            Algorithm::RS256 | Algorithm::RS384 | Algorithm::RS512 | Algorithm::ES256 | Algorithm::ES384
+            Algorithm::RS256
+                | Algorithm::RS384
+                | Algorithm::RS512
+                | Algorithm::ES256
+                | Algorithm::ES384
         ) {
             return Err(AuthError::InvalidToken(format!(
                 "Unsupported JWT signing algorithm: {alg:?}"
@@ -349,7 +365,7 @@ pub async fn require_any_role_middleware(
 pub struct M2mTokenClient {
     token_url: Url,
     client_id: String,
-    client_secret: String,
+    client_secret: Arc<ArcSwap<String>>,
     scope: Option<String>,
     http: reqwest::Client,
     cached: Arc<RwLock<Option<(String, Instant)>>>,
@@ -377,11 +393,19 @@ impl M2mTokenClient {
         Ok(Self {
             token_url,
             client_id,
-            client_secret,
+            client_secret: Arc::new(ArcSwap::from_pointee(client_secret.trim().to_string())),
             scope,
             http,
             cached: Arc::new(RwLock::new(None)),
         })
+    }
+
+    /// Atomically rotates the OAuth2 `client_secret` (trimming surrounding whitespace) and
+    /// invalidates any cached bearer token so the next request authenticates with the new secret.
+    pub async fn update_client_secret(&self, new_secret: String) {
+        self.client_secret
+            .store(Arc::new(new_secret.trim().to_string()));
+        *self.cached.write().await = None;
     }
 
     pub async fn get_token(&self) -> Result<String, AuthError> {
@@ -394,10 +418,11 @@ impl M2mTokenClient {
             }
         }
 
+        let current_secret = self.client_secret.load().as_ref().clone();
         let mut form = vec![
             ("grant_type", "client_credentials".to_string()),
             ("client_id", self.client_id.clone()),
-            ("client_secret", self.client_secret.clone()),
+            ("client_secret", current_secret),
         ];
         if let Some(scope) = &self.scope {
             form.push(("scope", scope.clone()));
@@ -585,5 +610,48 @@ mod tests {
             verifier.verify_token(&wrong_aud_jwt).await,
             Err(AuthError::InvalidToken(_))
         ));
+    }
+
+    #[tokio::test]
+    async fn test_m2m_token_client_rotates_secret_and_invalidates_cache() {
+        use axum::{Form, Router, routing::post};
+        use std::collections::HashMap;
+        use tokio::net::TcpListener;
+
+        let app = Router::new().route(
+            "/token",
+            post(|Form(params): Form<HashMap<String, String>>| async move {
+                let secret = params.get("client_secret").cloned().unwrap_or_default();
+                Json(serde_json::json!({
+                    "access_token": format!("tok-{secret}"),
+                    "expires_in": 300
+                }))
+            }),
+        );
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            axum::serve(listener, app).await.unwrap();
+        });
+
+        let client = M2mTokenClient::new(
+            Url::parse(&format!("http://{addr}/token")).unwrap(),
+            "graphrag-sa".to_string(),
+            "old-secret\n".to_string(),
+            None,
+        )
+        .unwrap();
+
+        assert_eq!(client.get_token().await.unwrap(), "tok-old-secret");
+        // Cached token stays active until secret rotates
+        assert_eq!(client.get_token().await.unwrap(), "tok-old-secret");
+
+        client
+            .update_client_secret("  new-secret\r\n".to_string())
+            .await;
+        assert_eq!(client.get_token().await.unwrap(), "tok-new-secret");
+
+        server.abort();
     }
 }

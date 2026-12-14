@@ -28,7 +28,14 @@ spec:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["/usr/local/bin/app", "-c", "/app/config.yaml", "-s", "/app/secrets"]
+          command:
+            - "/usr/local/bin/app"
+            - "-c"
+            - "/etc/graphrag/config/config.yaml"
+            {{- if .Values.volumeMounts }}
+            - "-s"
+            - "/etc/graphrag/secrets"
+            {{- end }}
           {{- if .Values.env }}
           env:
             {{- include "graphrag.env" . | nindent 12 }}
@@ -54,8 +61,8 @@ spec:
             periodSeconds: 10
           volumeMounts:
             - name: config-volume
-              mountPath: /app/config.yaml
-              subPath: config.yaml
+              mountPath: /etc/graphrag/config
+              readOnly: true
             {{- if .Values.volumeMounts }}
             {{- include "graphrag.volumeMounts" . | nindent 12 }}
             {{- end }}

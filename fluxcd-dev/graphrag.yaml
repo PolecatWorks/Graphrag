@@ -30,6 +30,7 @@ spec:
       pullPolicy: Always
     config:
       database:
+        role: db0_graphrag
         url:
           url: postgres://cnpg-db0-cluster-rw.dbs.svc.cluster.local:5432/graphrag
           username_file: persistence/db/connection/username
@@ -42,7 +43,7 @@ spec:
         projected:
           sources:
             - secret:
-                name: db0-agent-as-data-user
+                name: db0-graphrag-user
                 items:
                   - key: username
                     path: persistence/db/connection/username
@@ -50,4 +51,5 @@ spec:
                     path: persistence/db/connection/password
     volumeMounts:
       - name: secrets
-        mountPath: /app/secrets
+        mountPath: /etc/graphrag/secrets
+        readOnly: true

@@ -304,7 +304,10 @@ pub fn chunk_markdown(content: &str, max_chars: usize) -> Result<Vec<String>, Gr
                 current_chunk.len() + 2 + para.len()
             };
 
-            if candidate_len > max_chars && !current_chunk.is_empty() && current_chunk != header_prefix {
+            if candidate_len > max_chars
+                && !current_chunk.is_empty()
+                && current_chunk != header_prefix
+            {
                 chunks.push(current_chunk.trim().to_string());
                 current_chunk = header_prefix.clone();
             }
@@ -413,10 +416,8 @@ pub fn parse_extraction_json(
             node.label = "Concept".to_string();
         }
         node.document_id = doc_id_owned.clone().or(node.document_id);
-        node.embedding = compute_embedding_64d(&format!(
-            "{} {} {}",
-            node.id, node.label, node.description
-        ));
+        node.embedding =
+            compute_embedding_64d(&format!("{} {} {}", node.id, node.label, node.description));
         normalized_nodes.push(node);
     }
 
@@ -476,8 +477,8 @@ fn extract_capitalized_entities(text: &str) -> Vec<(String, &'static str)> {
                 let mut phrase = vec![clean.trim_end_matches(&[',', ';', ':', ')', ']'][..])];
                 let mut end = idx + 1;
                 while end < tokens.len() && phrase.len() < 6 {
-                    let prev_ended_sentence = tokens[end - 1].ends_with('.')
-                        && tokens[end - 1].len() > 2;
+                    let prev_ended_sentence =
+                        tokens[end - 1].ends_with('.') && tokens[end - 1].len() > 2;
                     if prev_ended_sentence {
                         break;
                     }
@@ -577,7 +578,10 @@ pub fn extract_heuristic_from_markdown(chunk: &str, document_id: &str) -> Extrac
                 .filter(|s| s.to_ascii_lowercase().contains(&entity_lower))
                 .collect();
             let entity_desc = if matching_sentences.is_empty() {
-                format!("[{}] {} mentioned in {}", canonical_title, entity_name, title)
+                format!(
+                    "[{}] {} mentioned in {}",
+                    canonical_title, entity_name, title
+                )
             } else {
                 format!("[{}] {}.", canonical_title, matching_sentences.join(". "))
             };
@@ -627,8 +631,11 @@ pub fn merge_extractions(batches: Vec<ExtractionResult>) -> ExtractionResult {
                     if !existing.description.contains(&node.description)
                         && !node.description.is_empty()
                     {
-                        existing.description =
-                            format!("{} {}", existing.description.trim(), node.description.trim());
+                        existing.description = format!(
+                            "{} {}",
+                            existing.description.trim(),
+                            node.description.trim()
+                        );
                         existing.embedding = compute_embedding_64d(&format!(
                             "{} {} {}",
                             existing.id, existing.label, existing.description
@@ -798,8 +805,8 @@ pub fn traverse_multi_hop(
         .iter()
         .map(|node| {
             let sim = cosine_similarity(&q_emb, &node.embedding);
-            let node_text = format!("{} {} {}", node.id, node.label, node.description)
-                .to_ascii_lowercase();
+            let node_text =
+                format!("{} {} {}", node.id, node.label, node.description).to_ascii_lowercase();
             let keyword_hits = q_tokens
                 .iter()
                 .filter(|tok| node_text.contains(tok.as_str()))
@@ -947,7 +954,7 @@ impl GraphStore {
         }
         let row: Option<DocRowId> = sqlx::query_as(
             "SELECT id, filename, content, updated_at::TEXT as updated_at_text
-             FROM graph_documents WHERE id = $1"
+             FROM graph_documents WHERE id = $1",
         )
         .bind(id)
         .fetch_optional(pool)
@@ -961,10 +968,11 @@ impl GraphStore {
                 updated_at: r.updated_at_text,
             };
 
-            let extracted_nodes: Vec<String> = sqlx::query_scalar("SELECT id FROM knowledge_objects WHERE document_id = $1")
-                .bind(id)
-                .fetch_all(pool)
-                .await?;
+            let extracted_nodes: Vec<String> =
+                sqlx::query_scalar("SELECT id FROM knowledge_objects WHERE document_id = $1")
+                    .bind(id)
+                    .fetch_all(pool)
+                    .await?;
 
             #[derive(sqlx::FromRow)]
             struct EdgeRow {
@@ -974,7 +982,7 @@ impl GraphStore {
             }
 
             let edges_res: Vec<EdgeRow> = sqlx::query_as(
-                "SELECT source_id, predicate, target_id FROM graph_tuples WHERE document_id = $1"
+                "SELECT source_id, predicate, target_id FROM graph_tuples WHERE document_id = $1",
             )
             .bind(id)
             .fetch_all(pool)
@@ -1015,10 +1023,11 @@ impl GraphStore {
             filename: String,
             content: String,
         }
-        let doc: Option<DocRow> = sqlx::query_as("SELECT filename, content FROM graph_documents WHERE id = $1")
-            .bind(id)
-            .fetch_optional(&mut *tx)
-            .await?;
+        let doc: Option<DocRow> =
+            sqlx::query_as("SELECT filename, content FROM graph_documents WHERE id = $1")
+                .bind(id)
+                .fetch_optional(&mut *tx)
+                .await?;
 
         let doc = doc.ok_or_else(|| GraphRagError::DocumentNotFound(id.to_string()))?;
 
@@ -1055,15 +1064,28 @@ impl GraphStore {
 
             let all_nodes_and_summaries = {
                 let mut guard = self.memory.write().await;
-                guard.documents.insert(id.to_string(), content_to_use.to_string());
+                guard
+                    .documents
+                    .insert(id.to_string(), content_to_use.to_string());
 
                 let existing_layer0 = ExtractionResult {
-                    nodes: guard.nodes.values().filter(|n| n.layer == 0).cloned().collect(),
-                    edges: guard.edges.iter().filter(|e| e.predicate != "SUMMARIZES").cloned().collect(),
+                    nodes: guard
+                        .nodes
+                        .values()
+                        .filter(|n| n.layer == 0)
+                        .cloned()
+                        .collect(),
+                    edges: guard
+                        .edges
+                        .iter()
+                        .filter(|e| e.predicate != "SUMMARIZES")
+                        .cloned()
+                        .collect(),
                 };
 
                 let combined_layer0 = merge_extractions(vec![existing_layer0, merged]);
-                let summaries = build_hierarchical_summaries(&combined_layer0.nodes, &combined_layer0.edges);
+                let summaries =
+                    build_hierarchical_summaries(&combined_layer0.nodes, &combined_layer0.edges);
 
                 guard.nodes.clear();
                 for n in &combined_layer0.nodes {
@@ -1418,11 +1440,7 @@ impl GraphStore {
         Ok(())
     }
 
-    pub async fn delete_node(
-        &self,
-        pool: &PgPool,
-        id: &str,
-    ) -> Result<(), GraphRagError> {
+    pub async fn delete_node(&self, pool: &PgPool, id: &str) -> Result<(), GraphRagError> {
         let norm_id = normalize_entity_id(id);
 
         let res = sqlx::query("DELETE FROM knowledge_objects WHERE id = $1")
@@ -1441,7 +1459,9 @@ impl GraphStore {
 
         let mut guard = self.memory.write().await;
         guard.nodes.remove(&norm_id);
-        guard.edges.retain(|e| e.source != norm_id && e.target != norm_id);
+        guard
+            .edges
+            .retain(|e| e.source != norm_id && e.target != norm_id);
 
         Ok(())
     }
@@ -1490,7 +1510,8 @@ impl GraphStore {
             format!("WHERE {}", conditions.join(" AND "))
         };
 
-        let query_str = format!(
+        let query_str =
+            format!(
             "SELECT source_id, predicate, target_id, document_id, count(*) OVER() as total_count
              FROM graph_tuples
              {}
@@ -1651,7 +1672,9 @@ impl GraphStore {
                 .await?;
 
                 let mut guard = self.memory.write().await;
-                guard.edges.retain(|e| !(e.source == norm_s && e.predicate == norm_p && e.target == norm_t));
+                guard.edges.retain(|e| {
+                    !(e.source == norm_s && e.predicate == norm_p && e.target == norm_t)
+                });
                 guard.edges.insert(GraphTuple {
                     source: norm_s,
                     predicate: final_p,
@@ -1698,55 +1721,73 @@ impl GraphStore {
         let norm_p = edge.predicate.trim().to_ascii_uppercase().replace(' ', "_");
         let norm_t = normalize_entity_id(&edge.target);
 
-        if norm_s.is_empty() { return Err(GraphRagError::EmptyNodeId); }
-        if norm_t.is_empty() { return Err(GraphRagError::EmptyNodeId); }
-        if norm_p.is_empty() { return Err(GraphRagError::EmptyPredicate); }
+        if norm_s.is_empty() {
+            return Err(GraphRagError::EmptyNodeId);
+        }
+        if norm_t.is_empty() {
+            return Err(GraphRagError::EmptyNodeId);
+        }
+        if norm_p.is_empty() {
+            return Err(GraphRagError::EmptyPredicate);
+        }
 
         if !auto_create_nodes {
-            let s_exists: Option<i32> = sqlx::query_scalar("SELECT 1 FROM knowledge_objects WHERE id = $1")
-                .bind(&norm_s)
-                .fetch_optional(pool)
-                .await?;
+            let s_exists: Option<i32> =
+                sqlx::query_scalar("SELECT 1 FROM knowledge_objects WHERE id = $1")
+                    .bind(&norm_s)
+                    .fetch_optional(pool)
+                    .await?;
             if s_exists.is_none() {
                 return Err(GraphRagError::NodeNotFound(norm_s));
             }
 
-            let t_exists: Option<i32> = sqlx::query_scalar("SELECT 1 FROM knowledge_objects WHERE id = $1")
-                .bind(&norm_t)
-                .fetch_optional(pool)
-                .await?;
+            let t_exists: Option<i32> =
+                sqlx::query_scalar("SELECT 1 FROM knowledge_objects WHERE id = $1")
+                    .bind(&norm_t)
+                    .fetch_optional(pool)
+                    .await?;
             if t_exists.is_none() {
                 return Err(GraphRagError::NodeNotFound(norm_t));
             }
         } else {
-            let s_exists: Option<i32> = sqlx::query_scalar("SELECT 1 FROM knowledge_objects WHERE id = $1")
-                .bind(&norm_s)
-                .fetch_optional(pool)
-                .await?;
+            let s_exists: Option<i32> =
+                sqlx::query_scalar("SELECT 1 FROM knowledge_objects WHERE id = $1")
+                    .bind(&norm_s)
+                    .fetch_optional(pool)
+                    .await?;
             if s_exists.is_none() {
-                self.add_node(pool, KnowledgeObject {
-                    id: norm_s.clone(),
-                    label: "Entity".to_string(),
-                    description: format!("Auto-created node {}", norm_s),
-                    layer: 0,
-                    document_id: edge.document_id.clone(),
-                    embedding: vec![],
-                }).await?;
+                self.add_node(
+                    pool,
+                    KnowledgeObject {
+                        id: norm_s.clone(),
+                        label: "Entity".to_string(),
+                        description: format!("Auto-created node {}", norm_s),
+                        layer: 0,
+                        document_id: edge.document_id.clone(),
+                        embedding: vec![],
+                    },
+                )
+                .await?;
             }
 
-            let t_exists: Option<i32> = sqlx::query_scalar("SELECT 1 FROM knowledge_objects WHERE id = $1")
-                .bind(&norm_t)
-                .fetch_optional(pool)
-                .await?;
+            let t_exists: Option<i32> =
+                sqlx::query_scalar("SELECT 1 FROM knowledge_objects WHERE id = $1")
+                    .bind(&norm_t)
+                    .fetch_optional(pool)
+                    .await?;
             if t_exists.is_none() {
-                self.add_node(pool, KnowledgeObject {
-                    id: norm_t.clone(),
-                    label: "Entity".to_string(),
-                    description: format!("Auto-created node {}", norm_t),
-                    layer: 0,
-                    document_id: edge.document_id.clone(),
-                    embedding: vec![],
-                }).await?;
+                self.add_node(
+                    pool,
+                    KnowledgeObject {
+                        id: norm_t.clone(),
+                        label: "Entity".to_string(),
+                        description: format!("Auto-created node {}", norm_t),
+                        layer: 0,
+                        document_id: edge.document_id.clone(),
+                        embedding: vec![],
+                    },
+                )
+                .await?;
             }
         }
 
@@ -1755,7 +1796,7 @@ impl GraphStore {
              VALUES ($1, $2, $3, $4, NOW())
              ON CONFLICT (source_id, predicate, target_id) DO UPDATE SET
                 document_id = EXCLUDED.document_id,
-                updated_at = NOW()"
+                updated_at = NOW()",
         )
         .bind(&norm_s)
         .bind(&norm_p)
@@ -1787,19 +1828,23 @@ impl GraphStore {
         let norm_p = predicate.trim().to_ascii_uppercase().replace(' ', "_");
         let norm_t = normalize_entity_id(target);
 
-        let res = sqlx::query("DELETE FROM graph_tuples WHERE source_id = $1 AND predicate = $2 AND target_id = $3")
-            .bind(&norm_s)
-            .bind(&norm_p)
-            .bind(&norm_t)
-            .execute(pool)
-            .await?;
+        let res = sqlx::query(
+            "DELETE FROM graph_tuples WHERE source_id = $1 AND predicate = $2 AND target_id = $3",
+        )
+        .bind(&norm_s)
+        .bind(&norm_p)
+        .bind(&norm_t)
+        .execute(pool)
+        .await?;
 
         if res.rows_affected() == 0 {
             return Err(GraphRagError::EdgeNotFound(norm_s, norm_p, norm_t));
         }
 
         let mut guard = self.memory.write().await;
-        guard.edges.retain(|e| !(e.source == norm_s && e.predicate == norm_p && e.target == norm_t));
+        guard
+            .edges
+            .retain(|e| !(e.source == norm_s && e.predicate == norm_p && e.target == norm_t));
 
         Ok(())
     }
@@ -1812,7 +1857,10 @@ impl GraphStore {
         limit: usize,
         offset: usize,
     ) -> Result<PaginatedResponse<serde_json::Value>, GraphRagError> {
-        let mut conditions = vec!["layer >= 1".to_string(), "label = 'CommunitySummary'".to_string()];
+        let mut conditions = vec![
+            "layer >= 1".to_string(),
+            "label = 'CommunitySummary'".to_string(),
+        ];
         let mut binds: Vec<String> = Vec::new();
         let mut bind_idx = 1;
 
@@ -1840,7 +1888,9 @@ impl GraphStore {
              {}
              ORDER BY id ASC
              LIMIT ${} OFFSET ${}",
-            where_clause, bind_idx, bind_idx + 1
+            where_clause,
+            bind_idx,
+            bind_idx + 1
         );
 
         let mut q = sqlx::query(sqlx::AssertSqlSafe(query_str.as_str()));
@@ -1920,7 +1970,8 @@ impl GraphStore {
 
             let mut intra_edges = Vec::new();
             if !members.is_empty() {
-                let placeholders: String = members.iter()
+                let placeholders: String = members
+                    .iter()
                     .enumerate()
                     .map(|(i, _)| format!("${}", i + 1))
                     .collect::<Vec<_>>()
@@ -1981,7 +2032,8 @@ impl GraphStore {
                 d = nd.to_string();
             }
 
-            let new_embedding = compute_embedding_64d(&format!("{} CommunitySummary {}", norm_id, d));
+            let new_embedding =
+                compute_embedding_64d(&format!("{} CommunitySummary {}", norm_id, d));
             let emb_str = format_pgvector(&new_embedding);
 
             sqlx::query(
@@ -2020,9 +2072,10 @@ impl GraphStore {
 
         use sqlx::Row;
         let mut all_layer0_nodes = Vec::new();
-        let n_rows = sqlx::query("SELECT id, label, description FROM knowledge_objects WHERE layer = 0")
-            .fetch_all(&mut *tx)
-            .await?;
+        let n_rows =
+            sqlx::query("SELECT id, label, description FROM knowledge_objects WHERE layer = 0")
+                .fetch_all(&mut *tx)
+                .await?;
         for r in n_rows {
             all_layer0_nodes.push(KnowledgeObject {
                 id: r.try_get("id")?,
@@ -2067,7 +2120,7 @@ impl GraphStore {
         for edge in &summaries.edges {
             sqlx::query(
                 "INSERT INTO graph_tuples (source_id, predicate, target_id, updated_at)
-                 VALUES ($1, $2, $3, NOW())"
+                 VALUES ($1, $2, $3, NOW())",
             )
             .bind(&edge.source)
             .bind(&edge.predicate)
@@ -2092,11 +2145,7 @@ impl GraphStore {
         Ok(summaries.nodes)
     }
 
-    pub async fn delete_community(
-        &self,
-        pool: &PgPool,
-        id: &str,
-    ) -> Result<(), GraphRagError> {
+    pub async fn delete_community(&self, pool: &PgPool, id: &str) -> Result<(), GraphRagError> {
         let norm_id = normalize_entity_id(id);
 
         let res = sqlx::query("DELETE FROM knowledge_objects WHERE id = $1 AND layer >= 1 AND label = 'CommunitySummary'")
@@ -2115,7 +2164,9 @@ impl GraphStore {
 
         let mut guard = self.memory.write().await;
         guard.nodes.remove(&norm_id);
-        guard.edges.retain(|e| !(e.source == norm_id && e.predicate == "SUMMARIZES"));
+        guard
+            .edges
+            .retain(|e| !(e.source == norm_id && e.predicate == "SUMMARIZES"));
 
         Ok(())
     }
@@ -2201,15 +2252,13 @@ impl GraphStore {
             )
             .await
         {
-            warn!("PostgreSQL persistence skipped or failed (in-memory graph active): {}", e);
+            warn!(
+                "PostgreSQL persistence skipped or failed (in-memory graph active): {}",
+                e
+            );
         }
 
-        Ok((
-            document_id,
-            chunks.len(),
-            nodes_extracted,
-            edges_extracted,
-        ))
+        Ok((document_id, chunks.len(), nodes_extracted, edges_extracted))
     }
 
     async fn persist_to_postgres(
@@ -2366,7 +2415,11 @@ pub fn synthesize_deterministic_answer(question: &str, contexts: &[String]) -> S
             continue;
         }
         let (header, body) = ctx.split_once(": ").unwrap_or(("context", ctx.as_str()));
-        let entity_id = header.split_whitespace().next().unwrap_or("context").to_string();
+        let entity_id = header
+            .split_whitespace()
+            .next()
+            .unwrap_or("context")
+            .to_string();
         for sentence in body.split('.').map(str::trim).filter(|s| !s.is_empty()) {
             let clean_sentence = sentence
                 .lines()
@@ -2382,17 +2435,17 @@ pub fn synthesize_deterministic_answer(question: &str, contexts: &[String]) -> S
             let matched: HashSet<String> = q_tokens
                 .iter()
                 .filter(|tok| {
-                    let stem = if tok.len() >= 5 { &tok[..5] } else { tok.as_str() };
+                    let stem = if tok.len() >= 5 {
+                        &tok[..5]
+                    } else {
+                        tok.as_str()
+                    };
                     s_lower.contains(stem)
                 })
                 .cloned()
                 .collect();
             if !matched.is_empty() && seen.insert(clean_sentence.clone()) {
-                candidates.push((
-                    entity_id.clone(),
-                    matched,
-                    format!("{}.", clean_sentence),
-                ));
+                candidates.push((entity_id.clone(), matched, format!("{}.", clean_sentence)));
             }
         }
     }
@@ -2417,7 +2470,10 @@ pub fn synthesize_deterministic_answer(question: &str, contexts: &[String]) -> S
             }
             let new_hits = matched.difference(&covered_tokens).count();
             let is_new_entity = !covered_entities.contains(entity_id);
-            if !selected_sentences.is_empty() && new_hits == 0 && !(is_new_entity && matched.len() >= 3) {
+            if !selected_sentences.is_empty()
+                && new_hits == 0
+                && !(is_new_entity && matched.len() >= 3)
+            {
                 continue;
             }
             let entity_bonus = if is_new_entity && matched.len() >= 3 {
@@ -2524,15 +2580,24 @@ mod tests {
 
         let merged = merge_extractions(vec![batch1, batch2]);
         assert_eq!(merged.nodes.len(), 1);
-        assert!(merged.nodes[0].description.contains("First crewed lunar landing."));
-        assert!(merged.nodes[0].description.contains("Launched on Saturn V."));
+        assert!(
+            merged.nodes[0]
+                .description
+                .contains("First crewed lunar landing.")
+        );
+        assert!(
+            merged.nodes[0]
+                .description
+                .contains("Launched on Saturn V.")
+        );
         assert_eq!(merged.edges.len(), 1);
     }
 
     #[test]
     fn test_deterministic_embedding_dimension_and_similarity() {
         let emb_apollo = compute_embedding_64d("Apollo 11 Command Module Columbia lunar orbit");
-        let emb_collins = compute_embedding_64d("Michael Collins piloted Command Module Columbia in lunar orbit");
+        let emb_collins =
+            compute_embedding_64d("Michael Collins piloted Command Module Columbia in lunar orbit");
         let emb_unrelated = compute_embedding_64d("Database connection pool timeout configuration");
 
         assert_eq!(emb_apollo.len(), EMBEDDING_DIM);
@@ -2564,7 +2629,12 @@ mod tests {
 
         let summaries = build_hierarchical_summaries(&extracted.nodes, &extracted.edges);
         assert_eq!(summaries.nodes.len(), 2);
-        assert!(summaries.nodes.iter().all(|n| n.layer == 1 && n.label == "CommunitySummary"));
+        assert!(
+            summaries
+                .nodes
+                .iter()
+                .all(|n| n.layer == 1 && n.label == "CommunitySummary")
+        );
         assert_eq!(summaries.edges.len(), 3);
         assert!(summaries.edges.iter().all(|e| e.predicate == "SUMMARIZES"));
     }
