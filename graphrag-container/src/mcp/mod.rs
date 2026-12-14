@@ -75,7 +75,10 @@ mod tests {
     fn test_empty_instructions() {
         let mut config = McpConfig::default();
         config.instructions = "   ".to_string();
-        assert!(matches!(config.validate(), Err(McpError::EmptyInstructions)));
+        assert!(matches!(
+            config.validate(),
+            Err(McpError::EmptyInstructions)
+        ));
     }
 
     #[test]

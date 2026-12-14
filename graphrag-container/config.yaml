@@ -1,7 +1,10 @@
 database:
   url: "postgres://postgres:mysecretpassword@localhost:5432/graphrag"
   pool_size: 10
+  min_connections: 1
   timeout_seconds: 30
+  idle_timeout_seconds: 300
+  max_lifetime_seconds: 1800
 api_prefix: "/api/graphrag/v1"
 server_host: "127.0.0.1"
 server_port: 8080
@@ -9,7 +12,6 @@ hams:
   address: "127.0.0.1:8079"
   name: "graphrag"
   version: "0.1.0"
-  logging: true
 llm:
   provider: "ollama"
   base_url: "http://localhost:11434/v1"
@@ -33,3 +35,12 @@ auth:
   expected_audience: "graphrag-api"
   client_id: "graphrag-api"
   jwks_cache_ttl_seconds: 300
+secrets_watcher:
+  name: "graphrag-secrets"
+  debounce_ms: 300
+  poll_interval_seconds: 30
+  max_walk_depth: 8
+  transient_retry_delay_ms: 50
+  probe_timeout_seconds: 5
+  retry_initial_backoff_seconds: 2
+  retry_max_backoff_seconds: 30

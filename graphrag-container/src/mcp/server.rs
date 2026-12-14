@@ -1,3 +1,6 @@
+use crate::graph_rag::{GraphTuple, KnowledgeObject};
+use crate::mcp::McpError;
+use crate::state::AppState;
 use rmcp::{
     ServerHandler,
     handler::server::{router::tool::ToolRouter, wrapper::Parameters},
@@ -5,9 +8,6 @@ use rmcp::{
     schemars, tool, tool_handler, tool_router,
 };
 use serde::{Deserialize, Serialize};
-use crate::mcp::McpError;
-use crate::state::AppState;
-use crate::graph_rag::{GraphTuple, KnowledgeObject};
 
 #[derive(Debug, Clone, Deserialize, Serialize, schemars::JsonSchema)]
 pub struct HelloRequest {
@@ -275,8 +275,10 @@ impl GraphRagMcpServer {
                 }))
             }
             "graphrag_ingest" => {
-                let req: GraphRagIngestRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("graphrag_ingest".to_string(), e.to_string()))?;
+                let req: GraphRagIngestRequest =
+                    serde_json::from_value(arguments).map_err(|e| {
+                        McpError::InvalidArguments("graphrag_ingest".to_string(), e.to_string())
+                    })?;
                 let (document_id, chunks_processed, nodes_extracted, edges_extracted) = state
                     .graph_store
                     .ingest_markdown(&state.pool, &state.llm, &req.filename, &req.content)
@@ -293,8 +295,9 @@ impl GraphRagMcpServer {
                 }))
             }
             "graphrag_query" => {
-                let req: GraphRagQueryRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("graphrag_query".to_string(), e.to_string()))?;
+                let req: GraphRagQueryRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("graphrag_query".to_string(), e.to_string())
+                })?;
                 let (answer, contexts) = state
                     .graph_store
                     .answer_question(&state.pool, &state.llm, &req.question)
@@ -309,8 +312,10 @@ impl GraphRagMcpServer {
                 }))
             }
             "document_browse" => {
-                let req: DocumentBrowseRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("document_browse".to_string(), e.to_string()))?;
+                let req: DocumentBrowseRequest =
+                    serde_json::from_value(arguments).map_err(|e| {
+                        McpError::InvalidArguments("document_browse".to_string(), e.to_string())
+                    })?;
                 let docs = state
                     .graph_store
                     .browse_documents(
@@ -326,17 +331,22 @@ impl GraphRagMcpServer {
                 }))
             }
             "document_read" => {
-                let req: DocumentReadRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("document_read".to_string(), e.to_string()))?;
-                let doc = state.graph_store.read_document(&state.pool, &req.id).await?;
+                let req: DocumentReadRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("document_read".to_string(), e.to_string())
+                })?;
+                let doc = state
+                    .graph_store
+                    .read_document(&state.pool, &req.id)
+                    .await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": serde_json::to_string_pretty(&doc)?}],
                     "isError": false
                 }))
             }
             "document_edit" => {
-                let req: DocumentEditRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("document_edit".to_string(), e.to_string()))?;
+                let req: DocumentEditRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("document_edit".to_string(), e.to_string())
+                })?;
                 state
                     .graph_store
                     .edit_document(
@@ -348,15 +358,19 @@ impl GraphRagMcpServer {
                         true,
                     )
                     .await?;
-                let updated = state.graph_store.read_document(&state.pool, &req.id).await?;
+                let updated = state
+                    .graph_store
+                    .read_document(&state.pool, &req.id)
+                    .await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": serde_json::to_string_pretty(&updated)?}],
                     "isError": false
                 }))
             }
             "document_add" => {
-                let req: DocumentAddRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("document_add".to_string(), e.to_string()))?;
+                let req: DocumentAddRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("document_add".to_string(), e.to_string())
+                })?;
                 let (document_id, chunks_processed, nodes_extracted, edges_extracted) = state
                     .graph_store
                     .ingest_markdown(&state.pool, &state.llm, &req.filename, &req.content)
@@ -373,17 +387,23 @@ impl GraphRagMcpServer {
                 }))
             }
             "document_delete" => {
-                let req: DocumentDeleteRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("document_delete".to_string(), e.to_string()))?;
-                state.graph_store.delete_document(&state.pool, &req.id).await?;
+                let req: DocumentDeleteRequest =
+                    serde_json::from_value(arguments).map_err(|e| {
+                        McpError::InvalidArguments("document_delete".to_string(), e.to_string())
+                    })?;
+                state
+                    .graph_store
+                    .delete_document(&state.pool, &req.id)
+                    .await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": format!("Document '{}' deleted successfully.", req.id)}],
                     "isError": false
                 }))
             }
             "node_browse" => {
-                let req: NodeBrowseRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("node_browse".to_string(), e.to_string()))?;
+                let req: NodeBrowseRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("node_browse".to_string(), e.to_string())
+                })?;
                 let nodes = state
                     .graph_store
                     .browse_nodes(
@@ -403,8 +423,9 @@ impl GraphRagMcpServer {
                 }))
             }
             "node_read" => {
-                let req: NodeReadRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("node_read".to_string(), e.to_string()))?;
+                let req: NodeReadRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("node_read".to_string(), e.to_string())
+                })?;
                 let node = state.graph_store.read_node(&state.pool, &req.id).await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": serde_json::to_string_pretty(&node)?}],
@@ -412,8 +433,9 @@ impl GraphRagMcpServer {
                 }))
             }
             "node_edit" => {
-                let req: NodeEditRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("node_edit".to_string(), e.to_string()))?;
+                let req: NodeEditRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("node_edit".to_string(), e.to_string())
+                })?;
                 state
                     .graph_store
                     .edit_node(
@@ -432,8 +454,9 @@ impl GraphRagMcpServer {
                 }))
             }
             "node_add" => {
-                let req: NodeAddRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("node_add".to_string(), e.to_string()))?;
+                let req: NodeAddRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("node_add".to_string(), e.to_string())
+                })?;
                 let node = KnowledgeObject {
                     id: req.id,
                     label: req.label,
@@ -449,8 +472,9 @@ impl GraphRagMcpServer {
                 }))
             }
             "node_delete" => {
-                let req: NodeDeleteRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("node_delete".to_string(), e.to_string()))?;
+                let req: NodeDeleteRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("node_delete".to_string(), e.to_string())
+                })?;
                 state.graph_store.delete_node(&state.pool, &req.id).await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": format!("Node '{}' deleted successfully.", req.id)}],
@@ -458,8 +482,9 @@ impl GraphRagMcpServer {
                 }))
             }
             "edge_browse" => {
-                let req: EdgeBrowseRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("edge_browse".to_string(), e.to_string()))?;
+                let req: EdgeBrowseRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("edge_browse".to_string(), e.to_string())
+                })?;
                 let edges = state
                     .graph_store
                     .browse_edges(
@@ -478,8 +503,9 @@ impl GraphRagMcpServer {
                 }))
             }
             "edge_read" => {
-                let req: EdgeReadRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("edge_read".to_string(), e.to_string()))?;
+                let req: EdgeReadRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("edge_read".to_string(), e.to_string())
+                })?;
                 let edge = state
                     .graph_store
                     .read_edge(&state.pool, &req.source_id, &req.predicate, &req.target_id)
@@ -490,8 +516,9 @@ impl GraphRagMcpServer {
                 }))
             }
             "edge_edit" => {
-                let req: EdgeEditRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("edge_edit".to_string(), e.to_string()))?;
+                let req: EdgeEditRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("edge_edit".to_string(), e.to_string())
+                })?;
                 state
                     .graph_store
                     .edit_edge(
@@ -515,8 +542,9 @@ impl GraphRagMcpServer {
                 }))
             }
             "edge_add" => {
-                let req: EdgeAddRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("edge_add".to_string(), e.to_string()))?;
+                let req: EdgeAddRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("edge_add".to_string(), e.to_string())
+                })?;
                 let edge = GraphTuple {
                     source: req.source_id,
                     predicate: req.predicate,
@@ -533,8 +561,9 @@ impl GraphRagMcpServer {
                 }))
             }
             "edge_delete" => {
-                let req: EdgeDeleteRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("edge_delete".to_string(), e.to_string()))?;
+                let req: EdgeDeleteRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("edge_delete".to_string(), e.to_string())
+                })?;
                 state
                     .graph_store
                     .delete_edge(&state.pool, &req.source_id, &req.predicate, &req.target_id)
@@ -545,8 +574,10 @@ impl GraphRagMcpServer {
                 }))
             }
             "community_browse" => {
-                let req: CommunityBrowseRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("community_browse".to_string(), e.to_string()))?;
+                let req: CommunityBrowseRequest =
+                    serde_json::from_value(arguments).map_err(|e| {
+                        McpError::InvalidArguments("community_browse".to_string(), e.to_string())
+                    })?;
                 let communities = state
                     .graph_store
                     .browse_communities(
@@ -563,30 +594,40 @@ impl GraphRagMcpServer {
                 }))
             }
             "community_read" => {
-                let req: CommunityReadRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("community_read".to_string(), e.to_string()))?;
-                let comm = state.graph_store.read_community(&state.pool, &req.id).await?;
+                let req: CommunityReadRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("community_read".to_string(), e.to_string())
+                })?;
+                let comm = state
+                    .graph_store
+                    .read_community(&state.pool, &req.id)
+                    .await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": serde_json::to_string_pretty(&comm)?}],
                     "isError": false
                 }))
             }
             "community_edit" => {
-                let req: CommunityEditRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("community_edit".to_string(), e.to_string()))?;
+                let req: CommunityEditRequest = serde_json::from_value(arguments).map_err(|e| {
+                    McpError::InvalidArguments("community_edit".to_string(), e.to_string())
+                })?;
                 state
                     .graph_store
                     .edit_community(&state.pool, &req.id, Some(&req.description))
                     .await?;
-                let updated = state.graph_store.read_community(&state.pool, &req.id).await?;
+                let updated = state
+                    .graph_store
+                    .read_community(&state.pool, &req.id)
+                    .await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": serde_json::to_string_pretty(&updated)?}],
                     "isError": false
                 }))
             }
             "community_rebuild" => {
-                let _req: CommunityRebuildRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("community_rebuild".to_string(), e.to_string()))?;
+                let _req: CommunityRebuildRequest =
+                    serde_json::from_value(arguments).map_err(|e| {
+                        McpError::InvalidArguments("community_rebuild".to_string(), e.to_string())
+                    })?;
                 let summaries = state.graph_store.rebuild_communities(&state.pool).await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": serde_json::to_string_pretty(&summaries)?}],
@@ -594,18 +635,31 @@ impl GraphRagMcpServer {
                 }))
             }
             "community_delete" => {
-                let req: CommunityDeleteRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("community_delete".to_string(), e.to_string()))?;
-                state.graph_store.delete_community(&state.pool, &req.id).await?;
+                let req: CommunityDeleteRequest =
+                    serde_json::from_value(arguments).map_err(|e| {
+                        McpError::InvalidArguments("community_delete".to_string(), e.to_string())
+                    })?;
+                state
+                    .graph_store
+                    .delete_community(&state.pool, &req.id)
+                    .await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": format!("Community '{}' deleted successfully.", req.id)}],
                     "isError": false
                 }))
             }
             "ontology_sync_dataset" => {
-                let req: crate::ontology::OntologySyncDatasetRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("ontology_sync_dataset".to_string(), e.to_string()))?;
-                let resp = state.graph_store.sync_dataset_ontology(&state.pool, req).await?;
+                let req: crate::ontology::OntologySyncDatasetRequest =
+                    serde_json::from_value(arguments).map_err(|e| {
+                        McpError::InvalidArguments(
+                            "ontology_sync_dataset".to_string(),
+                            e.to_string(),
+                        )
+                    })?;
+                let resp = state
+                    .graph_store
+                    .sync_dataset_ontology(&state.pool, req)
+                    .await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": serde_json::to_string_pretty(&resp)?}],
                     "isError": false
@@ -613,8 +667,16 @@ impl GraphRagMcpServer {
             }
             "ontology_steward_edge" => {
                 let req: crate::ontology::StewardEdgeRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("ontology_steward_edge".to_string(), e.to_string()))?;
-                let resp = state.graph_store.steward_decide_join_edge(&state.pool, req).await?;
+                    .map_err(|e| {
+                        McpError::InvalidArguments(
+                            "ontology_steward_edge".to_string(),
+                            e.to_string(),
+                        )
+                    })?;
+                let resp = state
+                    .graph_store
+                    .steward_decide_join_edge(&state.pool, req)
+                    .await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": serde_json::to_string_pretty(&resp)?}],
                     "isError": false
@@ -622,8 +684,13 @@ impl GraphRagMcpServer {
             }
             "ontology_steward_field" => {
                 let req: crate::ontology::StewardFieldRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("ontology_steward_field".to_string(), e.to_string()))?;
-                let resp = state.graph_store.steward_decide_field(&state.pool, req).await?;
+                    .map_err(|e| {
+                    McpError::InvalidArguments("ontology_steward_field".to_string(), e.to_string())
+                })?;
+                let resp = state
+                    .graph_store
+                    .steward_decide_field(&state.pool, req)
+                    .await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": serde_json::to_string_pretty(&resp)?}],
                     "isError": false
@@ -631,16 +698,29 @@ impl GraphRagMcpServer {
             }
             "graphrag_find_join_path" => {
                 let req: crate::ontology::JoinPathRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("graphrag_find_join_path".to_string(), e.to_string()))?;
-                let resp = state.graph_store.find_ontology_join_path(&state.pool, req).await?;
+                    .map_err(|e| {
+                        McpError::InvalidArguments(
+                            "graphrag_find_join_path".to_string(),
+                            e.to_string(),
+                        )
+                    })?;
+                let resp = state
+                    .graph_store
+                    .find_ontology_join_path(&state.pool, req)
+                    .await?;
                 Ok(serde_json::json!({
                     "content": [{"type": "text", "text": serde_json::to_string_pretty(&resp)?}],
                     "isError": false
                 }))
             }
             "graphrag_export_subgraph" => {
-                let req: crate::ontology::OntologySubgraphRequest = serde_json::from_value(arguments)
-                    .map_err(|e| McpError::InvalidArguments("graphrag_export_subgraph".to_string(), e.to_string()))?;
+                let req: crate::ontology::OntologySubgraphRequest =
+                    serde_json::from_value(arguments).map_err(|e| {
+                        McpError::InvalidArguments(
+                            "graphrag_export_subgraph".to_string(),
+                            e.to_string(),
+                        )
+                    })?;
                 let resp = state
                     .graph_store
                     .export_ontology_subgraph(&state.pool, &state.config.ontology.subgraph, req)
@@ -663,8 +743,13 @@ impl Default for GraphRagMcpServer {
 
 #[tool_router]
 impl GraphRagMcpServer {
-    #[tool(description = "Generates a friendly greeting response for a specified user or entity name.")]
-    pub fn hello(&self, Parameters(HelloRequest { name }): Parameters<HelloRequest>) -> Result<String, String> {
+    #[tool(
+        description = "Generates a friendly greeting response for a specified user or entity name."
+    )]
+    pub fn hello(
+        &self,
+        Parameters(HelloRequest { name }): Parameters<HelloRequest>,
+    ) -> Result<String, String> {
         let trimmed = name.trim();
         if trimmed.is_empty() {
             return Err("Greeting name cannot be empty".to_string());
@@ -673,27 +758,48 @@ impl GraphRagMcpServer {
     }
 
     #[tool(description = "Ingests a raw Markdown document into the knowledge graph.")]
-    pub fn graphrag_ingest(&self, _params: Parameters<GraphRagIngestRequest>) -> Result<String, String> {
+    pub fn graphrag_ingest(
+        &self,
+        _params: Parameters<GraphRagIngestRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Executes a hybrid Graph RAG query combining semantic similarity, graph neighborhood expansion, and community summaries.")]
-    pub fn graphrag_query(&self, _params: Parameters<GraphRagQueryRequest>) -> Result<String, String> {
+    #[tool(
+        description = "Executes a hybrid Graph RAG query combining semantic similarity, graph neighborhood expansion, and community summaries."
+    )]
+    pub fn graphrag_query(
+        &self,
+        _params: Parameters<GraphRagQueryRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Lists ingested Markdown documents with pagination and optional query filtering.")]
-    pub fn document_browse(&self, _params: Parameters<DocumentBrowseRequest>) -> Result<String, String> {
+    #[tool(
+        description = "Lists ingested Markdown documents with pagination and optional query filtering."
+    )]
+    pub fn document_browse(
+        &self,
+        _params: Parameters<DocumentBrowseRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
     #[tool(description = "Retrieves a document by ID with its extracted nodes and edges.")]
-    pub fn document_read(&self, _params: Parameters<DocumentReadRequest>) -> Result<String, String> {
+    pub fn document_read(
+        &self,
+        _params: Parameters<DocumentReadRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Updates an existing Markdown document and refreshes its extracted graph elements.")]
-    pub fn document_edit(&self, _params: Parameters<DocumentEditRequest>) -> Result<String, String> {
+    #[tool(
+        description = "Updates an existing Markdown document and refreshes its extracted graph elements."
+    )]
+    pub fn document_edit(
+        &self,
+        _params: Parameters<DocumentEditRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
@@ -703,16 +809,23 @@ impl GraphRagMcpServer {
     }
 
     #[tool(description = "Deletes a document and its associated graph elements.")]
-    pub fn document_delete(&self, _params: Parameters<DocumentDeleteRequest>) -> Result<String, String> {
+    pub fn document_delete(
+        &self,
+        _params: Parameters<DocumentDeleteRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Browses or searches knowledge objects/nodes with optional semantic or label filtering.")]
+    #[tool(
+        description = "Browses or searches knowledge objects/nodes with optional semantic or label filtering."
+    )]
     pub fn node_browse(&self, _params: Parameters<NodeBrowseRequest>) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Retrieves a node by canonical ID along with incoming and outgoing edges.")]
+    #[tool(
+        description = "Retrieves a node by canonical ID along with incoming and outgoing edges."
+    )]
     pub fn node_read(&self, _params: Parameters<NodeReadRequest>) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
@@ -722,7 +835,9 @@ impl GraphRagMcpServer {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Creates or upserts a node, computes its embedding, and updates community summaries.")]
+    #[tool(
+        description = "Creates or upserts a node, computes its embedding, and updates community summaries."
+    )]
     pub fn node_add(&self, _params: Parameters<NodeAddRequest>) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
@@ -732,7 +847,9 @@ impl GraphRagMcpServer {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Browses directed graph edges with optional endpoint, predicate, or document filtering.")]
+    #[tool(
+        description = "Browses directed graph edges with optional endpoint, predicate, or document filtering."
+    )]
     pub fn edge_browse(&self, _params: Parameters<EdgeBrowseRequest>) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
@@ -758,52 +875,96 @@ impl GraphRagMcpServer {
     }
 
     #[tool(description = "Browses hierarchical community summaries with member counts.")]
-    pub fn community_browse(&self, _params: Parameters<CommunityBrowseRequest>) -> Result<String, String> {
+    pub fn community_browse(
+        &self,
+        _params: Parameters<CommunityBrowseRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Retrieves a community summary by ID with member nodes and intra-community edges.")]
-    pub fn community_read(&self, _params: Parameters<CommunityReadRequest>) -> Result<String, String> {
+    #[tool(
+        description = "Retrieves a community summary by ID with member nodes and intra-community edges."
+    )]
+    pub fn community_read(
+        &self,
+        _params: Parameters<CommunityReadRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
     #[tool(description = "Updates community description and recomputes embedding.")]
-    pub fn community_edit(&self, _params: Parameters<CommunityEditRequest>) -> Result<String, String> {
+    pub fn community_edit(
+        &self,
+        _params: Parameters<CommunityEditRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Triggers deterministic connected-components clustering and rebuilds community summaries.")]
-    pub fn community_rebuild(&self, _params: Parameters<CommunityRebuildRequest>) -> Result<String, String> {
+    #[tool(
+        description = "Triggers deterministic connected-components clustering and rebuilds community summaries."
+    )]
+    pub fn community_rebuild(
+        &self,
+        _params: Parameters<CommunityRebuildRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
     #[tool(description = "Deletes a community summary node and associated hierarchy edges.")]
-    pub fn community_delete(&self, _params: Parameters<CommunityDeleteRequest>) -> Result<String, String> {
+    pub fn community_delete(
+        &self,
+        _params: Parameters<CommunityDeleteRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Synchronizes a profiled dataset, its field nodes, and empirical join probe edges into the autonomous semantic ontology.")]
-    pub fn ontology_sync_dataset(&self, _params: Parameters<crate::ontology::OntologySyncDatasetRequest>) -> Result<String, String> {
+    #[tool(
+        description = "Synchronizes a profiled dataset, its field nodes, and empirical join probe edges into the autonomous semantic ontology."
+    )]
+    pub fn ontology_sync_dataset(
+        &self,
+        _params: Parameters<crate::ontology::OntologySyncDatasetRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Records a human steward decision ('verify' or 'reject' -> FORBIDDEN_JOIN) on a join relationship.")]
-    pub fn ontology_steward_edge(&self, _params: Parameters<crate::ontology::StewardEdgeRequest>) -> Result<String, String> {
+    #[tool(
+        description = "Records a human steward decision ('verify' or 'reject' -> FORBIDDEN_JOIN) on a join relationship."
+    )]
+    pub fn ontology_steward_edge(
+        &self,
+        _params: Parameters<crate::ontology::StewardEdgeRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Certifies or updates a field's epistemic statistical_profile (distribution family, recommended test family, known confounders) with human steward attribution.")]
-    pub fn ontology_steward_field(&self, _params: Parameters<crate::ontology::StewardFieldRequest>) -> Result<String, String> {
+    #[tool(
+        description = "Certifies or updates a field's epistemic statistical_profile (distribution family, recommended test family, known confounders) with human steward attribution."
+    )]
+    pub fn ontology_steward_field(
+        &self,
+        _params: Parameters<crate::ontology::StewardFieldRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Plans the highest-confidence multi-hop join path across datasets while blocking FORBIDDEN_JOIN edges and warning on N:M or 1:N*1:N fan-out traps.")]
-    pub fn graphrag_find_join_path(&self, _params: Parameters<crate::ontology::JoinPathRequest>) -> Result<String, String> {
+    #[tool(
+        description = "Plans the highest-confidence multi-hop join path across datasets while blocking FORBIDDEN_JOIN edges and warning on N:M or 1:N*1:N fan-out traps."
+    )]
+    pub fn graphrag_find_join_path(
+        &self,
+        _params: Parameters<crate::ontology::JoinPathRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 
-    #[tool(description = "Exports a bounded multi-layer semantic ontology subgraph (Layer 2 Concepts/Metrics/Communities, Layer 1 Datasets, Layer 0 Fields, JOINABLE_WITH, FORBIDDEN_JOIN, and derived CONFOUNDED_BY edges) for topology visualization.")]
-    pub fn graphrag_export_subgraph(&self, _params: Parameters<crate::ontology::OntologySubgraphRequest>) -> Result<String, String> {
+    #[tool(
+        description = "Exports a bounded multi-layer semantic ontology subgraph (Layer 2 Concepts/Metrics/Communities, Layer 1 Datasets, Layer 0 Fields, JOINABLE_WITH, FORBIDDEN_JOIN, and derived CONFOUNDED_BY edges) for topology visualization."
+    )]
+    pub fn graphrag_export_subgraph(
+        &self,
+        _params: Parameters<crate::ontology::OntologySubgraphRequest>,
+    ) -> Result<String, String> {
         Ok("Dispatched via call_tool".to_string())
     }
 }

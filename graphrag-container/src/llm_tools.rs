@@ -1,7 +1,9 @@
+use arc_swap::ArcSwap;
 use rig_core::client::CompletionClient;
 use rig_core::completion::{AssistantContent, CompletionError, CompletionModel};
 use rig_core::providers::openai::Client;
 use serde::Deserialize;
+use std::sync::Arc;
 use std::time::Duration;
 use thiserror::Error;
 use url::Url;
@@ -53,17 +55,22 @@ impl LlmConfig {
 }
 
 #[derive(Clone, Debug)]
-pub struct LlmClient {
-    pub client: Client,
-    pub model_name: String,
-    pub timeout: Duration,
+struct LlmClientInner {
+    client: Client,
+    model_name: String,
+    timeout: Duration,
 }
 
-impl LlmClient {
-    pub fn new(config: &LlmConfig) -> Result<Self, LlmError> {
+impl LlmClientInner {
+    fn build(config: &LlmConfig) -> Result<Self, LlmError> {
         config.validate()?;
 
-        let api_key = config.api_key.as_deref().unwrap_or("sk-no-key-required");
+        let api_key = config
+            .api_key
+            .as_deref()
+            .map(str::trim)
+            .filter(|k| !k.is_empty())
+            .unwrap_or("sk-no-key-required");
         let rig_client = rig_core::providers::openai::Client::builder()
             .api_key(api_key)
             .base_url(config.base_url.as_str())
@@ -75,15 +82,46 @@ impl LlmClient {
             timeout: Duration::from_secs(config.timeout_seconds),
         })
     }
+}
+
+#[derive(Clone, Debug)]
+pub struct LlmClient {
+    inner: Arc<ArcSwap<LlmClientInner>>,
+}
+
+impl LlmClient {
+    pub fn new(config: &LlmConfig) -> Result<Self, LlmError> {
+        let inner = LlmClientInner::build(config)?;
+        Ok(Self {
+            inner: Arc::new(ArcSwap::from_pointee(inner)),
+        })
+    }
+
+    /// Atomically replaces the underlying LLM HTTP client, model name, and timeout after
+    /// validating the new configuration.
+    pub fn reload(&self, config: &LlmConfig) -> Result<(), LlmError> {
+        let next = LlmClientInner::build(config)?;
+        self.inner.store(Arc::new(next));
+        Ok(())
+    }
+
+    pub fn model_name(&self) -> String {
+        self.inner.load().model_name.clone()
+    }
+
+    pub fn timeout(&self) -> Duration {
+        self.inner.load().timeout
+    }
 
     pub async fn prompt(&self, preamble: &str, user_prompt: &str) -> Result<String, LlmError> {
-        let model = self.client.completion_model(&self.model_name);
+        let snapshot = self.inner.load_full();
+        let model = snapshot.client.completion_model(&snapshot.model_name);
         let request = model
             .completion_request(user_prompt)
             .preamble(preamble.to_string())
             .build();
-        let timeout_secs = self.timeout.as_secs();
-        let response = tokio::time::timeout(self.timeout, model.completion(request))
+        let timeout_secs = snapshot.timeout.as_secs();
+        let response = tokio::time::timeout(snapshot.timeout, model.completion(request))
             .await
             .map_err(|_| LlmError::RequestTimeout(timeout_secs))??;
         let text = response
@@ -108,7 +146,7 @@ mod tests {
         LlmConfig {
             provider: "ollama".to_string(),
             base_url: Url::parse("http://localhost:11434/v1").unwrap(),
-            api_key: Some("test-key".to_string()),
+            api_key: Some("test-key\n".to_string()),
             model: "llama3".to_string(),
             timeout_seconds: 60,
         }
@@ -119,11 +157,27 @@ mod tests {
         let mut config = valid_llm_config();
         config.api_key = None;
 
-        let client = LlmClient::new(&config);
-        assert!(client.is_ok());
-        let client = client.unwrap();
-        assert_eq!(client.model_name, "llama3");
-        assert_eq!(client.timeout, Duration::from_secs(60));
+        let client = LlmClient::new(&config).unwrap();
+        assert_eq!(client.model_name(), "llama3");
+        assert_eq!(client.timeout(), Duration::from_secs(60));
+    }
+
+    #[test]
+    fn test_llm_client_atomic_reload_updates_model_and_timeout() {
+        let client = LlmClient::new(&valid_llm_config()).unwrap();
+        assert_eq!(client.model_name(), "llama3");
+        assert_eq!(client.timeout(), Duration::from_secs(60));
+
+        let rotated = LlmConfig {
+            provider: "openai".to_string(),
+            base_url: Url::parse("https://api.openai.com/v1").unwrap(),
+            api_key: Some("  sk-rotated-key\r\n".to_string()),
+            model: "gpt-4o-mini".to_string(),
+            timeout_seconds: 90,
+        };
+        client.reload(&rotated).unwrap();
+        assert_eq!(client.model_name(), "gpt-4o-mini");
+        assert_eq!(client.timeout(), Duration::from_secs(90));
     }
 
     #[test]
@@ -192,6 +246,3 @@ mod tests {
         );
     }
 }
-
-
-

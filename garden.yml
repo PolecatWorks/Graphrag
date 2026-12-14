@@ -198,7 +198,6 @@ spec:
         address: "0.0.0.0:8079"
         name: "graphrag"
         version: "0.1.0"
-        logging: true
       llm:
         provider: "ollama"
         base_url: "http://ollama.k8s:80/v1"
