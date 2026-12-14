@@ -1,6 +1,6 @@
 # Specification 28: Graphrag Secret Hot-Reload & Mount Hygiene
 
-- **Status**: `draft`
+- **Status**: `complete`
 - **Repository**: `PolecatWorks/Graphrag`
 - **Derived From**: [Architecture Contract: Hot-Reloadable Kubernetes Secrets & `hams::watcher`](../architecture/secret-hot-reload-contract.md)
 - **Depends On**: [Spec 21 (File-Based Database Secrets)](./21-file-based-secrets-config-spec.md), [Spec 26 (Keycloak JWKS Auth & M2M)](./26-keycloak-jwks-auth-and-claims-spec.md), [Spec 27 (`hams::watcher`)](./27-hams-secret-watcher-spec.md)
@@ -45,26 +45,29 @@ flowchart TD
 ### 3.1 Helm Chart & FluxCD
 - **`charts/graphrag/templates/deployment.yaml`**:
   - Replace `mountPath: /app/config.yaml` + `subPath: config.yaml` with directory mount `mountPath: /etc/graphrag/config` (`readOnly: true`).
-  - Update container `command` to `["/usr/local/bin/app", "-c", "/etc/graphrag/config/config.yaml", "-s", "/etc/graphrag/secrets"]`.
+  - Update container `command` to pass `["/usr/local/bin/app", "-c", "/etc/graphrag/config/config.yaml"]` plus `"-s", "/etc/graphrag/secrets"` when `.Values.volumeMounts` is configured (avoiding fail-fast missing-dir failures in ephemeral Garden runs that pass inline test credentials).
 - **`fluxcd-dev/graphrag.yaml`**:
-  - Fix projected secret name on line 45: `db0-agent-as-data-user` → `db0-graphrag-user`.
+  - Fix projected secret name: `db0-agent-as-data-user` → `db0-graphrag-user`.
+  - Set `config.database.role: db0_graphrag` (ensuring migrations and tables are owned by the group owner role across dual-slot `_a`/`_b` rotations).
   - Update `volumeMounts` `mountPath` to `/etc/graphrag/secrets` with `readOnly: true`.
 
 ### 3.2 Rust Backend (`graphrag-container/`)
 - **`Cargo.toml`**:
-  - Bump `hams` dependency to `0.4.0` (`hams::watcher`).
+  - Point `hams` dependency to `main` (`hams::watcher` / `0.4.0`).
   - Add `arc-swap = "1.7"`.
 - **`src/db.rs`**:
   - Trim `user` and `pass` in `DatabaseUrlConfig::connection_url()`.
-  - Add helper `DatabaseConfig::connect_options(&self) -> Result<PgConnectOptions, DatabaseError>` and `probe_connect_options(opts: &PgConnectOptions, timeout: Duration) -> Result<(), DatabaseError>`.
-  - Configure `PgPoolOptions` with `min_connections(1)`, `idle_timeout(Duration::from_secs(300))`, and `max_lifetime(Duration::from_secs(1800))`.
-- **`src/state.rs` & `src/llm_tools.rs`**:
-  - Wrap `LlmClient` behind `Arc<ArcSwap<LlmClient>>` (or provide a `ReloadableLlmClient` facade keeping `AppState` ergonomic for handlers).
-  - Trim `api_key` in `LlmClient::new`.
+  - Add `role: Option<String>`, `min_connections: u32`, `idle_timeout_seconds: u64`, and `max_lifetime_seconds: u64` to `DatabaseConfig` with fail-fast validation (zero hardcoded defaults).
+  - Add `DatabaseConfig::connect_options(&self) -> Result<PgConnectOptions, DatabaseError>` (applying `.options([("role", role)])` when `role` is configured) and `probe_connect_options(opts: &PgConnectOptions, timeout: Duration) -> Result<(), DatabaseError>`.
+  - Configure `PgPoolOptions` using `min_connections`, `idle_timeout`, and `max_lifetime`.
+- **`src/llm_tools.rs`**:
+  - Wrap `LlmClient` internals in `Arc<ArcSwap<LlmClientInner>>` and add `pub fn reload(&self, config: &LlmConfig) -> Result<(), LlmError>` while preserving `AppState.llm: Arc<LlmClient>` ergonomics.
+  - Trim `api_key` in `LlmClient::new` / `reload`.
 - **`src/auth/mod.rs`**:
-  - Change `M2mTokenClient.client_secret` to `Arc<ArcSwap<String>>` and add `pub async fn update_client_secret(&self, new_secret: String)` which swaps the secret and resets `*self.cached.write().await = None`.
-- **`src/hams_tools.rs` & `src/main.rs`**:
-  - When `cli.secrets_dir` is provided, instantiate `SecretWatcher::new(...)` during fail-fast boot (before `Hams::start()`), register it via `hams.register_secret_watcher(watcher)?`, and spawn the async reload task onto the main Tokio runtime with `ct.clone()`.
+  - Change `M2mTokenClient.client_secret` to `Arc<ArcSwap<String>>` and add `pub async fn update_client_secret(&self, new_secret: String)` which trims, swaps the secret, and resets `*self.cached.write().await = None`.
+- **`src/reload.rs`, `src/config.rs`, `src/hams_tools.rs`, & `src/main.rs`**:
+  - Add explicit `secrets_watcher: SecretsWatcherSettings` section (`name`, `debounce_ms`, `poll_interval_seconds`, `max_walk_depth`, `transient_retry_delay_ms`, `probe_timeout_seconds`, `retry_initial_backoff_seconds`, `retry_max_backoff_seconds`) to `AppConfig` and all YAML configs with fail-fast validation (zero hardcoded defaults).
+  - When `cli.secrets_dir` is provided, instantiate `SecretWatcher::new(...)` during fail-fast boot (before `Hams::start()`), register it via `hams.register_secret_watcher(watcher)?`, and spawn `reload::run_reload_loop(...)` onto the main Tokio runtime with `ct.clone()`.
 
 ---
 

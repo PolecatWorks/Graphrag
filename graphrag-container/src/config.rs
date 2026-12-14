@@ -4,6 +4,7 @@ use crate::llm_tools::LlmConfig;
 use crate::logging::{LoggingConfig, LoggingError};
 use crate::mcp::{McpConfig, McpError};
 use crate::ontology::{OntologyConfig, OntologyError};
+use crate::reload::{ReloadError, SecretsWatcherSettings};
 use figment::{
     Figment,
     providers::{Env, Format, Yaml},
@@ -35,6 +36,8 @@ pub enum ConfigError {
     Ontology(#[from] OntologyError),
     #[error(transparent)]
     Auth(#[from] AuthConfigError),
+    #[error(transparent)]
+    SecretsWatcher(#[from] Box<ReloadError>),
 }
 
 #[derive(Debug, Deserialize)]
@@ -49,6 +52,7 @@ pub struct AppConfig {
     pub logging: LoggingConfig,
     pub ontology: OntologyConfig,
     pub auth: AuthConfig,
+    pub secrets_watcher: SecretsWatcherSettings,
 }
 
 impl AppConfig {
@@ -85,6 +89,7 @@ impl AppConfig {
         self.logging.validate()?;
         self.ontology.validate()?;
         self.auth.validate()?;
+        self.secrets_watcher.validate().map_err(Box::new)?;
 
         if self.server_port == 0 {
             return Err(ConfigError::ZeroServerPort);
@@ -110,7 +115,6 @@ hams:
   address: "127.0.0.1:8079"
   name: "graphrag"
   version: "0.1.0"
-  logging: true
 mcp:
   enabled: true
   server_name: "graphrag-mcp"
@@ -128,7 +132,16 @@ auth:
   jwks_url: "http://keycloak.k8s/auth/realms/dev/protocol/openid-connect/certs"
   expected_audience: "graphrag-api"
   client_id: "graphrag-api"
-  jwks_cache_ttl_seconds: 300"#;
+  jwks_cache_ttl_seconds: 300
+secrets_watcher:
+  name: "graphrag-secrets"
+  debounce_ms: 300
+  poll_interval_seconds: 30
+  max_walk_depth: 8
+  transient_retry_delay_ms: 50
+  probe_timeout_seconds: 5
+  retry_initial_backoff_seconds: 2
+  retry_max_backoff_seconds: 30"#;
 
     fn clear_env() {
         unsafe {
@@ -148,8 +161,12 @@ auth:
             api_prefix: "/api/graphrag/v1".to_string(),
             database: DatabaseConfig {
                 url: crate::db::DatabaseUrlConfig::new("postgres://test"),
+                role: None,
                 pool_size: 10,
+                min_connections: 1,
                 timeout_seconds: 30,
+                idle_timeout_seconds: 300,
+                max_lifetime_seconds: 1800,
             },
             server_host: "127.0.0.1".to_string(),
             server_port: 8080,
@@ -174,6 +191,16 @@ auth:
                 client_id: "graphrag-api".to_string(),
                 jwks_cache_ttl_seconds: 300,
             },
+            secrets_watcher: SecretsWatcherSettings {
+                name: "graphrag-secrets".to_string(),
+                debounce_ms: 300,
+                poll_interval_seconds: 30,
+                max_walk_depth: 8,
+                transient_retry_delay_ms: 50,
+                probe_timeout_seconds: 5,
+                retry_initial_backoff_seconds: 2,
+                retry_max_backoff_seconds: 30,
+            },
         }
     }
 
@@ -183,7 +210,7 @@ auth:
         let mut file = NamedTempFile::new().unwrap();
         writeln!(
             file,
-            "database:\n  url: postgres://yaml\n  pool_size: 10\n  timeout_seconds: 30\nserver_host: 127.0.0.1\nserver_port: 8081\nllm:\n  provider: ollama\n  base_url: http://localhost:11434/v1\n  model: llama3\n  timeout_seconds: 60\n{BASE_YAML_SECTIONS}"
+            "database:\n  url: postgres://yaml\n  pool_size: 10\n  min_connections: 1\n  timeout_seconds: 30\n  idle_timeout_seconds: 300\n  max_lifetime_seconds: 1800\nserver_host: 127.0.0.1\nserver_port: 8081\nllm:\n  provider: ollama\n  base_url: http://localhost:11434/v1\n  model: llama3\n  timeout_seconds: 60\n{BASE_YAML_SECTIONS}"
         )
         .unwrap();
 
@@ -228,7 +255,7 @@ auth:
         let mut file = NamedTempFile::new().unwrap();
         writeln!(
             file,
-            "database:\n  url:\n    url: postgres://localhost:5432/graphrag\n    username_file: persistence/db/connection/username\n    password_file: persistence/db/connection/password\n  pool_size: 5\n  timeout_seconds: 10\nserver_host: 127.0.0.1\nserver_port: 8080\nllm:\n  provider: ollama\n  base_url: http://localhost:11434/v1\n  model: llama3\n  timeout_seconds: 60\n{BASE_YAML_SECTIONS}"
+            "database:\n  url:\n    url: postgres://localhost:5432/graphrag\n    username_file: persistence/db/connection/username\n    password_file: persistence/db/connection/password\n  pool_size: 5\n  min_connections: 1\n  timeout_seconds: 10\n  idle_timeout_seconds: 300\n  max_lifetime_seconds: 1800\nserver_host: 127.0.0.1\nserver_port: 8080\nllm:\n  provider: ollama\n  base_url: http://localhost:11434/v1\n  model: llama3\n  timeout_seconds: 60\n{BASE_YAML_SECTIONS}"
         )
         .unwrap();
 
@@ -250,7 +277,7 @@ auth:
         let mut file = NamedTempFile::new().unwrap();
         writeln!(
             file,
-            "database:\n  url: postgres://yaml\n  pool_size: 10\n  timeout_seconds: 30\nserver_host: 127.0.0.1\nserver_port: 8081\nllm:\n  provider: ollama\n  base_url: http://localhost:11434/v1\n  model: llama3\n  timeout_seconds: 60\n{BASE_YAML_SECTIONS}"
+            "database:\n  url: postgres://yaml\n  pool_size: 10\n  min_connections: 1\n  timeout_seconds: 30\n  idle_timeout_seconds: 300\n  max_lifetime_seconds: 1800\nserver_host: 127.0.0.1\nserver_port: 8081\nllm:\n  provider: ollama\n  base_url: http://localhost:11434/v1\n  model: llama3\n  timeout_seconds: 60\n{BASE_YAML_SECTIONS}"
         )
         .unwrap();
 
@@ -282,7 +309,7 @@ auth:
         let mut file = NamedTempFile::new().unwrap();
         writeln!(
             file,
-            "database:\n  url: postgres://yaml\n  pool_size: 10\n  timeout_seconds: 30\nserver_host: 127.0.0.1\nserver_port: 8081\nllm:\n  provider: ollama\n  base_url: http://localhost:11434/v1\n  model: llama3\n  timeout_seconds: 60\n{BASE_YAML_SECTIONS}"
+            "database:\n  url: postgres://yaml\n  pool_size: 10\n  min_connections: 1\n  timeout_seconds: 30\n  idle_timeout_seconds: 300\n  max_lifetime_seconds: 1800\nserver_host: 127.0.0.1\nserver_port: 8081\nllm:\n  provider: ollama\n  base_url: http://localhost:11434/v1\n  model: llama3\n  timeout_seconds: 60\n{BASE_YAML_SECTIONS}"
         )
         .unwrap();
 
@@ -316,7 +343,10 @@ auth:
         let mut config = valid_app_config();
         config.mcp.server_name = "".to_string();
         let res = config.validate();
-        assert!(matches!(res, Err(ConfigError::Mcp(McpError::EmptyServerName))));
+        assert!(matches!(
+            res,
+            Err(ConfigError::Mcp(McpError::EmptyServerName))
+        ));
     }
 
     #[test]
@@ -397,7 +427,7 @@ auth:
         let mut file = NamedTempFile::new().unwrap();
         writeln!(
             file,
-            "database:\n  url: postgres://yaml\n  pool_size: 10\n  timeout_seconds: 30\nserver_host: 127.0.0.1\nserver_port: 8081\nllm:\n  provider: ollama\n  base_url: http://localhost:11434/v1\n  model: llama3\n  timeout_seconds: 60\n{BASE_YAML_SECTIONS}"
+            "database:\n  url: postgres://yaml\n  pool_size: 10\n  min_connections: 1\n  timeout_seconds: 30\n  idle_timeout_seconds: 300\n  max_lifetime_seconds: 1800\nserver_host: 127.0.0.1\nserver_port: 8081\nllm:\n  provider: ollama\n  base_url: http://localhost:11434/v1\n  model: llama3\n  timeout_seconds: 60\n{BASE_YAML_SECTIONS}"
         )
         .unwrap();
 
@@ -415,5 +445,3 @@ auth:
         assert!(config.validate().is_ok());
     }
 }
-
-

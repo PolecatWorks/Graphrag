@@ -1,5 +1,9 @@
 use serde::{Deserialize, Deserializer, Serialize};
-use sqlx::{PgPool, postgres::PgPoolOptions};
+use sqlx::{
+    Connection, PgConnection, PgPool,
+    postgres::{PgConnectOptions, PgPoolOptions},
+};
+use std::str::FromStr;
 use std::time::Duration;
 use url::Url;
 
@@ -13,10 +17,24 @@ pub enum DatabaseError {
     SetUsernameFailed,
     #[error("failed to set database password on database.url")]
     SetPasswordFailed,
+    #[error("database.role must not be empty when specified")]
+    EmptyRole,
     #[error("database.pool_size must be greater than 0")]
     ZeroPoolSize,
+    #[error("database.min_connections ({min}) must not exceed database.pool_size ({max})")]
+    InvalidMinConnections { min: u32, max: u32 },
     #[error("database.timeout_seconds must be greater than 0")]
     ZeroTimeout,
+    #[error("database.idle_timeout_seconds must be greater than 0")]
+    ZeroIdleTimeout,
+    #[error("database.max_lifetime_seconds must be greater than 0")]
+    ZeroMaxLifetime,
+    #[error("Failed to parse PostgreSQL connect options: {0}")]
+    InvalidConnectOptions(#[source] sqlx::Error),
+    #[error("Database connection probe timed out after {0}s")]
+    ProbeTimeout(u64),
+    #[error("Database connection probe failed: {0}")]
+    ProbeFailed(#[source] sqlx::Error),
     #[error("Failed to connect to database: {0}")]
     ConnectionFailed(#[source] sqlx::Error),
     #[error("Failed to query pg_extension: {0}")]
@@ -82,7 +100,8 @@ impl DatabaseUrlConfig {
         }
     }
 
-    /// Assembles and parses the final connection URL, incorporating username and password if set.
+    /// Assembles and parses the final connection URL, trimming whitespace from file-backed
+    /// username and password values before injecting them.
     pub fn connection_url(&self) -> Result<Url, DatabaseError> {
         let trimmed = self.url.trim();
         if trimmed.is_empty() {
@@ -92,12 +111,12 @@ impl DatabaseUrlConfig {
         let mut parsed = Url::parse(trimmed)?;
         if let Some(user) = &self.username {
             parsed
-                .set_username(user)
+                .set_username(user.trim())
                 .map_err(|()| DatabaseError::SetUsernameFailed)?;
         }
         if let Some(pass) = &self.password {
             parsed
-                .set_password(Some(pass))
+                .set_password(Some(pass.trim()))
                 .map_err(|()| DatabaseError::SetPasswordFailed)?;
         }
         Ok(parsed)
@@ -107,31 +126,93 @@ impl DatabaseUrlConfig {
 #[derive(Debug, Deserialize, PartialEq, Clone)]
 pub struct DatabaseConfig {
     pub url: DatabaseUrlConfig,
+    /// Optional PostgreSQL owner group role assumed via `SET ROLE` on connection startup
+    /// (enables dual-slot `_a`/`_b` login roles without fragmenting migration object ownership).
+    pub role: Option<String>,
     pub pool_size: u32,
+    pub min_connections: u32,
     pub timeout_seconds: u64,
+    pub idle_timeout_seconds: u64,
+    pub max_lifetime_seconds: u64,
 }
 
 impl DatabaseConfig {
     pub fn validate(&self) -> Result<(), DatabaseError> {
         self.url.connection_url()?;
+        if let Some(role) = &self.role
+            && role.trim().is_empty()
+        {
+            return Err(DatabaseError::EmptyRole);
+        }
         if self.pool_size == 0 {
             return Err(DatabaseError::ZeroPoolSize);
+        }
+        if self.min_connections > self.pool_size {
+            return Err(DatabaseError::InvalidMinConnections {
+                min: self.min_connections,
+                max: self.pool_size,
+            });
         }
         if self.timeout_seconds == 0 {
             return Err(DatabaseError::ZeroTimeout);
         }
+        if self.idle_timeout_seconds == 0 {
+            return Err(DatabaseError::ZeroIdleTimeout);
+        }
+        if self.max_lifetime_seconds == 0 {
+            return Err(DatabaseError::ZeroMaxLifetime);
+        }
         Ok(())
+    }
+
+    /// Builds strongly typed [`PgConnectOptions`] from the validated URL and optional group `role`.
+    pub fn connect_options(&self) -> Result<PgConnectOptions, DatabaseError> {
+        self.validate()?;
+        let conn_url = self.url.connection_url()?;
+        let mut opts = PgConnectOptions::from_str(conn_url.as_str())
+            .map_err(DatabaseError::InvalidConnectOptions)?;
+        if let Some(role) = &self.role {
+            opts = opts.options([("role", role.trim())]);
+        }
+        Ok(opts)
     }
 }
 
+/// Probes a candidate [`PgConnectOptions`] by opening a single connection, running `SELECT 1`,
+/// and closing it cleanly within `timeout`. Used prior to calling `PgPool::set_connect_options`.
+pub async fn probe_connect_options(
+    opts: &PgConnectOptions,
+    timeout: Duration,
+) -> Result<(), DatabaseError> {
+    let timeout_secs = timeout.as_secs();
+    let probe_fut = async {
+        let mut conn = PgConnection::connect_with(opts)
+            .await
+            .map_err(DatabaseError::ProbeFailed)?;
+        sqlx::query("SELECT 1")
+            .execute(&mut conn)
+            .await
+            .map_err(DatabaseError::ProbeFailed)?;
+        conn.close().await.map_err(DatabaseError::ProbeFailed)?;
+        Ok(())
+    };
+
+    tokio::time::timeout(timeout, probe_fut)
+        .await
+        .map_err(|_| DatabaseError::ProbeTimeout(timeout_secs))?
+}
+
 pub async fn init_db(config: &DatabaseConfig) -> Result<PgPool, DatabaseError> {
-    let conn_url = config.url.connection_url()?;
+    let connect_opts = config.connect_options()?;
     let pool_options = PgPoolOptions::new()
         .max_connections(config.pool_size)
-        .acquire_timeout(Duration::from_secs(config.timeout_seconds));
+        .min_connections(config.min_connections)
+        .acquire_timeout(Duration::from_secs(config.timeout_seconds))
+        .idle_timeout(Duration::from_secs(config.idle_timeout_seconds))
+        .max_lifetime(Duration::from_secs(config.max_lifetime_seconds));
 
     let pool = pool_options
-        .connect(conn_url.as_str())
+        .connect_with(connect_opts)
         .await
         .map_err(DatabaseError::ConnectionFailed)?;
 
@@ -163,8 +244,12 @@ mod tests {
     fn valid_database_config() -> DatabaseConfig {
         DatabaseConfig {
             url: DatabaseUrlConfig::new("postgres://localhost:5432/test"),
+            role: None,
             pool_size: 10,
+            min_connections: 1,
             timeout_seconds: 30,
+            idle_timeout_seconds: 300,
+            max_lifetime_seconds: 1800,
         }
     }
 
@@ -184,16 +269,55 @@ mod tests {
     }
 
     #[test]
-    fn test_database_url_config_connection_url_with_credentials() {
+    fn test_database_url_config_connection_url_with_credentials_and_trimming() {
         let url_config = DatabaseUrlConfig {
             url: "postgres://localhost:5432/test".to_string(),
-            username: Some("myuser".to_string()),
-            password: Some("mypass".to_string()),
+            username: Some("myuser\n".to_string()),
+            password: Some("mypass\r\n".to_string()),
         };
         assert_eq!(
             url_config.connection_url().unwrap().as_str(),
             "postgres://myuser:mypass@localhost:5432/test"
         );
+    }
+
+    #[test]
+    fn test_database_config_connect_options_with_role() {
+        let mut config = valid_database_config();
+        config.role = Some(" db0_graphrag \n".to_string());
+        let opts = config.connect_options().unwrap();
+        assert_eq!(opts.get_database(), Some("test"));
+    }
+
+    #[test]
+    fn test_database_config_validate_rejects_empty_role() {
+        let mut config = valid_database_config();
+        config.role = Some("   ".to_string());
+        assert!(matches!(config.validate(), Err(DatabaseError::EmptyRole)));
+    }
+
+    #[test]
+    fn test_database_config_validate_pool_lifecycle_bounds() {
+        let mut bad_min = valid_database_config();
+        bad_min.min_connections = 11;
+        assert!(matches!(
+            bad_min.validate(),
+            Err(DatabaseError::InvalidMinConnections { min: 11, max: 10 })
+        ));
+
+        let mut zero_idle = valid_database_config();
+        zero_idle.idle_timeout_seconds = 0;
+        assert!(matches!(
+            zero_idle.validate(),
+            Err(DatabaseError::ZeroIdleTimeout)
+        ));
+
+        let mut zero_lifetime = valid_database_config();
+        zero_lifetime.max_lifetime_seconds = 0;
+        assert!(matches!(
+            zero_lifetime.validate(),
+            Err(DatabaseError::ZeroMaxLifetime)
+        ));
     }
 
     #[test]
@@ -260,5 +384,3 @@ mod tests {
         );
     }
 }
-
-

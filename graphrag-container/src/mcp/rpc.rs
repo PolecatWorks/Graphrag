@@ -1,5 +1,5 @@
-use serde_json::{json, Value};
 use crate::state::AppState;
+use serde_json::{Value, json};
 use tracing::{debug, error, instrument, trace};
 
 #[instrument(skip(state, raw_request), fields(method = tracing::field::Empty, req_id = tracing::field::Empty))]
@@ -84,20 +84,38 @@ pub async fn handle_json_rpc(state: &AppState, raw_request: Value) -> Option<Val
                 }
             };
 
-            let arguments = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
+            let arguments = params
+                .get("arguments")
+                .cloned()
+                .unwrap_or_else(|| json!({}));
             debug!(tool = tool_name, args = %arguments, "MCP tools/call invoked");
 
             let start = std::time::Instant::now();
-            let res = state.mcp_server.call_tool(state, tool_name, arguments).await;
+            let res = state
+                .mcp_server
+                .call_tool(state, tool_name, arguments)
+                .await;
             let elapsed = start.elapsed();
 
             match res {
                 Ok(val) => {
-                    let is_error = val.get("isError").and_then(|e| e.as_bool()).unwrap_or(false);
+                    let is_error = val
+                        .get("isError")
+                        .and_then(|e| e.as_bool())
+                        .unwrap_or(false);
                     if is_error {
-                        debug!(tool = tool_name, duration_ms = elapsed.as_millis(), "MCP tool returned error payload: {:?}", val);
+                        debug!(
+                            tool = tool_name,
+                            duration_ms = elapsed.as_millis(),
+                            "MCP tool returned error payload: {:?}",
+                            val
+                        );
                     } else {
-                        debug!(tool = tool_name, duration_ms = elapsed.as_millis(), "MCP tool execution succeeded");
+                        debug!(
+                            tool = tool_name,
+                            duration_ms = elapsed.as_millis(),
+                            "MCP tool execution succeeded"
+                        );
                     }
                     val
                 }
@@ -170,8 +188,12 @@ mod tests {
             api_prefix: "/api/graphrag/v1".to_string(),
             database: DatabaseConfig {
                 url: crate::db::DatabaseUrlConfig::new("postgres://mock"),
+                role: None,
                 pool_size: 1,
+                min_connections: 1,
                 timeout_seconds: 1,
+                idle_timeout_seconds: 300,
+                max_lifetime_seconds: 1800,
             },
             server_host: "127.0.0.1".to_string(),
             server_port: 8080,
@@ -187,6 +209,16 @@ mod tests {
             logging: crate::logging::LoggingConfig::default(),
             ontology: crate::ontology::OntologyConfig::default(),
             auth,
+            secrets_watcher: crate::reload::SecretsWatcherSettings {
+                name: "graphrag-secrets".to_string(),
+                debounce_ms: 300,
+                poll_interval_seconds: 30,
+                max_walk_depth: 8,
+                transient_retry_delay_ms: 50,
+                probe_timeout_seconds: 5,
+                retry_initial_backoff_seconds: 2,
+                retry_max_backoff_seconds: 30,
+            },
         });
 
         AppState {
@@ -292,10 +324,7 @@ mod tests {
         let resp = handle_json_rpc(&state, req).await.unwrap();
         assert_eq!(resp["id"], 5);
         assert_eq!(resp["result"]["isError"], false);
-        assert_eq!(
-            resp["result"]["content"][0]["text"],
-            "Hello, Antigravity!"
-        );
+        assert_eq!(resp["result"]["content"][0]["text"], "Hello, Antigravity!");
 
         let req_empty = json!({
             "jsonrpc": "2.0",

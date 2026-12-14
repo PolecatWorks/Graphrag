@@ -406,12 +406,9 @@ impl GraphStore {
             return Err(GraphRagError::EmptyNodeId);
         }
 
-        let ds_desc = req.description.unwrap_or_else(|| {
-            format!(
-                "Dataset '{}' ({} rows)",
-                req.dataset_name, req.row_count
-            )
-        });
+        let ds_desc = req
+            .description
+            .unwrap_or_else(|| format!("Dataset '{}' ({} rows)", req.dataset_name, req.row_count));
 
         let mut fields_synced = 0_usize;
         let mut join_edges_synced = 0_usize;
@@ -470,7 +467,10 @@ impl GraphStore {
                 let field_desc = field.description.clone().unwrap_or_else(|| {
                     format!(
                         "Field '{}.{}' (type: {}, domain: {})",
-                        ds_id, field.field_name, field.arrow_data_type, field.inferred_semantic_domain
+                        ds_id,
+                        field.field_name,
+                        field.arrow_data_type,
+                        field.inferred_semantic_domain
                     )
                 });
 
@@ -550,7 +550,9 @@ impl GraphStore {
                 }
 
                 let final_epistemic = match (&existing_meta, field.epistemic_status.as_str()) {
-                    (Some(em), status) if em.epistemic_status == "verified" && status != "drifted" => {
+                    (Some(em), status)
+                        if em.epistemic_status == "verified" && status != "drifted" =>
+                    {
                         "verified".to_string()
                     }
                     (_, status) => status.to_string(),
@@ -763,12 +765,16 @@ impl GraphStore {
                         && ((e.source == left_fid && e.target == right_fid)
                             || (e.source == right_fid && e.target == left_fid)))
                 });
-                guard
-                    .edge_meta
-                    .remove(&(left_fid.clone(), "JOINABLE_WITH".to_string(), right_fid.clone()));
-                guard
-                    .edge_meta
-                    .remove(&(right_fid.clone(), "JOINABLE_WITH".to_string(), left_fid.clone()));
+                guard.edge_meta.remove(&(
+                    left_fid.clone(),
+                    "JOINABLE_WITH".to_string(),
+                    right_fid.clone(),
+                ));
+                guard.edge_meta.remove(&(
+                    right_fid.clone(),
+                    "JOINABLE_WITH".to_string(),
+                    left_fid.clone(),
+                ));
 
                 // Insert FORBIDDEN_JOIN negative constraint
                 let forbidden_edge = GraphTuple {
@@ -802,8 +808,16 @@ impl GraphStore {
                 drop(guard);
 
                 let delete_edges = vec![
-                    (left_fid.clone(), "JOINABLE_WITH".to_string(), right_fid.clone()),
-                    (right_fid.clone(), "JOINABLE_WITH".to_string(), left_fid.clone()),
+                    (
+                        left_fid.clone(),
+                        "JOINABLE_WITH".to_string(),
+                        right_fid.clone(),
+                    ),
+                    (
+                        right_fid.clone(),
+                        "JOINABLE_WITH".to_string(),
+                        left_fid.clone(),
+                    ),
                 ];
                 persist_ontology_batch(
                     pool,
@@ -928,7 +942,11 @@ impl GraphStore {
                     drifted_elements.insert(ds.clone());
                 }
             }
-            for edge in guard.edges.iter().filter(|e| e.source == *ds && e.predicate == "HAS_FIELD") {
+            for edge in guard
+                .edges
+                .iter()
+                .filter(|e| e.source == *ds && e.predicate == "HAS_FIELD")
+            {
                 if let Some(fmeta) = guard.node_meta.get(&edge.target) {
                     if fmeta.epistemic_status == "drifted" {
                         drifted_elements.insert(edge.target.clone());
@@ -941,7 +959,11 @@ impl GraphStore {
 
         // 2. Inspect FORBIDDEN_JOIN edges between any fields of the resolved datasets
         let mut blocked_forbidden_joins = Vec::new();
-        for edge in guard.edges.iter().filter(|e| e.predicate == "FORBIDDEN_JOIN") {
+        for edge in guard
+            .edges
+            .iter()
+            .filter(|e| e.predicate == "FORBIDDEN_JOIN")
+        {
             let meta = guard.edge_meta.get(&(
                 edge.source.clone(),
                 "FORBIDDEN_JOIN".to_string(),
@@ -973,7 +995,11 @@ impl GraphStore {
 
         // 3. Build dataset-to-dataset adjacency over JOINABLE_WITH edges
         let mut adj: HashMap<String, Vec<(String, PlannedJoinStep)>> = HashMap::new();
-        for edge in guard.edges.iter().filter(|e| e.predicate == "JOINABLE_WITH") {
+        for edge in guard
+            .edges
+            .iter()
+            .filter(|e| e.predicate == "JOINABLE_WITH")
+        {
             let key = (
                 edge.source.clone(),
                 "JOINABLE_WITH".to_string(),
@@ -1172,7 +1198,8 @@ impl GraphStore {
                 let Some(prof_val) = meta.properties.get("statistical_profile") else {
                     continue;
                 };
-                let Ok(prof) = serde_json::from_value::<StatisticalProfile>(prof_val.clone()) else {
+                let Ok(prof) = serde_json::from_value::<StatisticalProfile>(prof_val.clone())
+                else {
                     continue;
                 };
                 let field_name = meta
@@ -1397,7 +1424,8 @@ impl GraphStore {
         };
 
         let include_forbidden = req.include_forbidden.unwrap_or(true);
-        let layer_filter: Option<HashSet<u8>> = req.layers.as_ref().map(|v| v.iter().copied().collect());
+        let layer_filter: Option<HashSet<u8>> =
+            req.layers.as_ref().map(|v| v.iter().copied().collect());
         let status_filter: Option<String> = req
             .epistemic_status
             .as_deref()
@@ -1412,8 +1440,12 @@ impl GraphStore {
             if !include_forbidden && edge.predicate == "FORBIDDEN_JOIN" {
                 continue;
             }
-            adj.entry(edge.source.clone()).or_default().push(edge.target.clone());
-            adj.entry(edge.target.clone()).or_default().push(edge.source.clone());
+            adj.entry(edge.source.clone())
+                .or_default()
+                .push(edge.target.clone());
+            adj.entry(edge.target.clone())
+                .or_default()
+                .push(edge.source.clone());
         }
 
         // Also link derived confounder edges so confounders are reachable via BFS
@@ -1430,8 +1462,12 @@ impl GraphStore {
                         && let Some(target_id) =
                             resolve_subgraph_node_id(conf_raw, &guard.nodes, &guard.node_meta)
                     {
-                        adj.entry(node_id.clone()).or_default().push(target_id.clone());
-                        adj.entry(target_id.clone()).or_default().push(node_id.clone());
+                        adj.entry(node_id.clone())
+                            .or_default()
+                            .push(target_id.clone());
+                        adj.entry(target_id.clone())
+                            .or_default()
+                            .push(node_id.clone());
                         let sp_status = meta
                             .properties
                             .get("statistical_profile")
@@ -1467,7 +1503,8 @@ impl GraphStore {
         } else if let Some(ref ds_ids) = req.dataset_ids {
             let mut seeds = Vec::new();
             for ds in ds_ids {
-                if let Some(resolved) = resolve_subgraph_node_id(ds, &guard.nodes, &guard.node_meta) {
+                if let Some(resolved) = resolve_subgraph_node_id(ds, &guard.nodes, &guard.node_meta)
+                {
                     seeds.push(resolved);
                 }
             }
@@ -1512,15 +1549,21 @@ impl GraphStore {
 
         // Deterministic sort: (layer DESC, epistemic_priority ASC, id ASC)
         matched_nodes.sort_by(|a, b| {
-            (Reverse(a.layer), epistemic_priority(&a.epistemic_status), &a.id).cmp(&(
-                Reverse(b.layer),
-                epistemic_priority(&b.epistemic_status),
-                &b.id,
-            ))
+            (
+                Reverse(a.layer),
+                epistemic_priority(&a.epistemic_status),
+                &a.id,
+            )
+                .cmp(&(
+                    Reverse(b.layer),
+                    epistemic_priority(&b.epistemic_status),
+                    &b.id,
+                ))
         });
 
         let total_matching_nodes = matched_nodes.len();
-        let matched_node_set: HashSet<String> = matched_nodes.iter().map(|n| n.id.clone()).collect();
+        let matched_node_set: HashSet<String> =
+            matched_nodes.iter().map(|n| n.id.clone()).collect();
 
         // Collect all edges between matched nodes (prior to truncation for total count)
         let mut all_matching_edges: Vec<OntologySubgraphEdge> = Vec::new();
@@ -1528,12 +1571,17 @@ impl GraphStore {
             if !include_forbidden && edge.predicate == "FORBIDDEN_JOIN" {
                 continue;
             }
-            if !matched_node_set.contains(&edge.source) || !matched_node_set.contains(&edge.target) {
+            if !matched_node_set.contains(&edge.source) || !matched_node_set.contains(&edge.target)
+            {
                 continue;
             }
             let meta = guard
                 .edge_meta
-                .get(&(edge.source.clone(), edge.predicate.clone(), edge.target.clone()))
+                .get(&(
+                    edge.source.clone(),
+                    edge.predicate.clone(),
+                    edge.target.clone(),
+                ))
                 .cloned()
                 .unwrap_or_default();
             if let Some(ref expected_status) = status_filter
@@ -1552,12 +1600,18 @@ impl GraphStore {
             });
         }
         for edge in derived_confounder_edges {
-            if matched_node_set.contains(&edge.source_id) && matched_node_set.contains(&edge.target_id) {
+            if matched_node_set.contains(&edge.source_id)
+                && matched_node_set.contains(&edge.target_id)
+            {
                 all_matching_edges.push(edge);
             }
         }
         all_matching_edges.sort_by(|a, b| {
-            (&a.source_id, &a.predicate, &a.target_id).cmp(&(&b.source_id, &b.predicate, &b.target_id))
+            (&a.source_id, &a.predicate, &a.target_id).cmp(&(
+                &b.source_id,
+                &b.predicate,
+                &b.target_id,
+            ))
         });
         all_matching_edges.dedup_by(|a, b| {
             a.source_id == b.source_id && a.predicate == b.predicate && a.target_id == b.target_id
@@ -1673,7 +1727,11 @@ fn resolve_subgraph_node_id(
     None
 }
 
-fn bfs_neighborhood(seeds: &[String], hops: u8, adj: &HashMap<String, Vec<String>>) -> BTreeSet<String> {
+fn bfs_neighborhood(
+    seeds: &[String],
+    hops: u8,
+    adj: &HashMap<String, Vec<String>>,
+) -> BTreeSet<String> {
     let mut visited: BTreeSet<String> = BTreeSet::new();
     let mut queue: VecDeque<(String, u8)> = VecDeque::new();
     for seed in seeds {
@@ -1993,7 +2051,10 @@ mod tests {
                     right_field: "account_id".to_string(),
                     action: StewardAction::Reject,
                     steward_id: "bob@polecatworks.io".to_string(),
-                    reason: Some("Disjoint surrogate key sequences (Billing Tax IDs vs Ad Leads)".to_string()),
+                    reason: Some(
+                        "Disjoint surrogate key sequences (Billing Tax IDs vs Ad Leads)"
+                            .to_string(),
+                    ),
                 },
             )
             .await
@@ -2107,9 +2168,7 @@ mod tests {
 
         assert_eq!(plan_fanout.join_steps.len(), 1);
         assert!(!plan_fanout.fan_out_warnings.is_empty());
-        assert!(
-            plan_fanout.fan_out_warnings[0].contains("pre_aggregate_before_join")
-        );
+        assert!(plan_fanout.fan_out_warnings[0].contains("pre_aggregate_before_join"));
         assert!(plan_fanout.requires_steward_review);
 
         // Sync TRAP-04 drifted dataset
@@ -2210,7 +2269,10 @@ mod tests {
         )
         .expect("parse profile");
         assert!(prof.is_heavy_tailed);
-        assert_eq!(prof.known_confounders, vec!["customers.segment".to_string()]);
+        assert_eq!(
+            prof.known_confounders,
+            vec!["customers.segment".to_string()]
+        );
         assert_eq!(
             prof.distribution_family.as_deref(),
             Some("log_normal_heavy_tailed")
@@ -2322,17 +2384,19 @@ mod tests {
 
         let guard = store.memory.read().await;
         let fid = canonical_field_node_id("sales_orders", "order_total_usd");
-        let prof: StatisticalProfile = serde_json::from_value(
-            guard.node_meta[&fid].properties["statistical_profile"].clone(),
-        )
-        .expect("parse preserved profile");
+        let prof: StatisticalProfile =
+            serde_json::from_value(guard.node_meta[&fid].properties["statistical_profile"].clone())
+                .expect("parse preserved profile");
         assert_eq!(prof.epistemic_status, "verified");
         assert_eq!(prof.verified_by.as_deref(), Some("steward_alice"));
         assert_eq!(
             prof.recommended_test_family.as_deref(),
             Some("non_parametric_or_log_transform")
         );
-        assert_eq!(prof.known_confounders, vec!["customers.segment".to_string()]);
+        assert_eq!(
+            prof.known_confounders,
+            vec!["customers.segment".to_string()]
+        );
         assert_eq!(prof.last_diagnosed_run_id.as_deref(), Some("run-002"));
     }
 
@@ -2399,10 +2463,9 @@ mod tests {
 
         let guard = store.memory.read().await;
         let fid = canonical_field_node_id("daily_revenue", "net_usd");
-        let prof: StatisticalProfile = serde_json::from_value(
-            guard.node_meta[&fid].properties["statistical_profile"].clone(),
-        )
-        .expect("parse drifted profile");
+        let prof: StatisticalProfile =
+            serde_json::from_value(guard.node_meta[&fid].properties["statistical_profile"].clone())
+                .expect("parse drifted profile");
         assert_eq!(prof.epistemic_status, "drifted");
         let prev = prof
             .previous_verified_profile
@@ -2491,7 +2554,10 @@ mod tests {
         assert_eq!(caveat.canonical_id, "orders.order_total_usd");
         assert!(caveat.is_heavy_tailed);
         assert_eq!(caveat.seasonality_period.as_deref(), Some("7d"));
-        assert_eq!(caveat.known_confounders, vec!["customers.segment".to_string()]);
+        assert_eq!(
+            caveat.known_confounders,
+            vec!["customers.segment".to_string()]
+        );
         assert_eq!(caveat.epistemic_status, "verified");
         assert_eq!(caveat.verified_by.as_deref(), Some("steward_alice"));
     }
@@ -2748,8 +2814,18 @@ mod tests {
             .await
             .expect("hop2 layers 1,2");
         assert!(hop2_l12.nodes.iter().all(|n| n.layer == 1 || n.layer == 2));
-        assert!(hop2_l12.nodes.iter().any(|n| n.id == "net_revenue" && n.layer == 2));
-        assert!(hop2_l12.nodes.iter().any(|n| n.id == "sales_orders" && n.layer == 1));
+        assert!(
+            hop2_l12
+                .nodes
+                .iter()
+                .any(|n| n.id == "net_revenue" && n.layer == 2)
+        );
+        assert!(
+            hop2_l12
+                .nodes
+                .iter()
+                .any(|n| n.id == "sales_orders" && n.layer == 1)
+        );
     }
 
     #[tokio::test]

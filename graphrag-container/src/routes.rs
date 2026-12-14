@@ -150,14 +150,30 @@ fn core_routes(mcp_enabled: bool) -> Router<AppState> {
         .route("/ingest", post(ingest_document))
         .route("/query", post(query_graphrag))
         .route("/documents", get(browse_documents).post(add_document))
-        .route("/documents/{id}", get(read_document).put(edit_document).delete(delete_document))
+        .route(
+            "/documents/{id}",
+            get(read_document)
+                .put(edit_document)
+                .delete(delete_document),
+        )
         .route("/nodes", get(browse_nodes).post(add_node))
-        .route("/nodes/{id}", get(read_node).put(edit_node).delete(delete_node))
+        .route(
+            "/nodes/{id}",
+            get(read_node).put(edit_node).delete(delete_node),
+        )
         .route("/edges", get(browse_edges).post(add_edge))
-        .route("/edges/{source}/{predicate}/{target}", get(read_edge).put(edit_edge).delete(delete_edge))
+        .route(
+            "/edges/{source}/{predicate}/{target}",
+            get(read_edge).put(edit_edge).delete(delete_edge),
+        )
         .route("/communities", get(browse_communities))
         .route("/communities/rebuild", post(rebuild_communities))
-        .route("/communities/{id}", get(read_community).put(edit_community).delete(delete_community))
+        .route(
+            "/communities/{id}",
+            get(read_community)
+                .put(edit_community)
+                .delete(delete_community),
+        )
         .route("/ontology/sync-dataset", post(sync_dataset_ontology))
         .route("/ontology/steward-edge", post(steward_decide_edge))
         .route("/ontology/steward-field", post(steward_decide_field))
@@ -239,13 +255,9 @@ pub fn create_router_with_auth(
             crate::auth::require_any_role_middleware,
         ));
 
-    let protected = read_routes
-        .merge(write_routes)
-        .merge(admin_routes)
-        .layer(axum::middleware::from_fn_with_state(
-            verifier,
-            crate::auth::require_auth_middleware,
-        ));
+    let protected = read_routes.merge(write_routes).merge(admin_routes).layer(
+        axum::middleware::from_fn_with_state(verifier, crate::auth::require_auth_middleware),
+    );
 
     let combined = public_routes.merge(protected);
     let normalized = config.api_prefix.trim_end_matches('/');
@@ -723,7 +735,6 @@ async fn export_ontology_subgraph(
     Ok((StatusCode::OK, Json(resp)))
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -753,8 +764,9 @@ mod tests {
     }
 
     async fn get_test_app_state() -> AppState {
-        let db_url = std::env::var("DATABASE_URL")
-            .unwrap_or_else(|_| "postgres://postgres:mysecretpassword@localhost:5432/graphrag".to_string());
+        let db_url = std::env::var("DATABASE_URL").unwrap_or_else(|_| {
+            "postgres://postgres:mysecretpassword@localhost:5432/graphrag".to_string()
+        });
 
         let pool = match sqlx::postgres::PgPoolOptions::new()
             .max_connections(5)
@@ -778,8 +790,12 @@ mod tests {
             api_prefix: "/api/graphrag/v1".to_string(),
             database: DatabaseConfig {
                 url: crate::db::DatabaseUrlConfig::new(db_url),
+                role: None,
                 pool_size: 1,
+                min_connections: 1,
                 timeout_seconds: 1,
+                idle_timeout_seconds: 300,
+                max_lifetime_seconds: 1800,
             },
             server_host: "127.0.0.1".to_string(),
             server_port: 8080,
@@ -795,6 +811,16 @@ mod tests {
             logging: crate::logging::LoggingConfig::default(),
             ontology: crate::ontology::OntologyConfig::default(),
             auth,
+            secrets_watcher: crate::reload::SecretsWatcherSettings {
+                name: "graphrag-secrets".to_string(),
+                debounce_ms: 300,
+                poll_interval_seconds: 30,
+                max_walk_depth: 8,
+                transient_retry_delay_ms: 50,
+                probe_timeout_seconds: 5,
+                retry_initial_backoff_seconds: 2,
+                retry_max_backoff_seconds: 30,
+            },
         });
 
         AppState {
@@ -818,8 +844,12 @@ mod tests {
             api_prefix: "/api/graphrag/v1".to_string(),
             database: DatabaseConfig {
                 url: crate::db::DatabaseUrlConfig::new("postgres://mock"),
+                role: None,
                 pool_size: 1,
+                min_connections: 1,
                 timeout_seconds: 1,
+                idle_timeout_seconds: 300,
+                max_lifetime_seconds: 1800,
             },
             server_host: "127.0.0.1".to_string(),
             server_port: 8080,
@@ -835,6 +865,16 @@ mod tests {
             logging: crate::logging::LoggingConfig::default(),
             ontology: crate::ontology::OntologyConfig::default(),
             auth,
+            secrets_watcher: crate::reload::SecretsWatcherSettings {
+                name: "graphrag-secrets".to_string(),
+                debounce_ms: 300,
+                poll_interval_seconds: 30,
+                max_walk_depth: 8,
+                transient_retry_delay_ms: 50,
+                probe_timeout_seconds: 5,
+                retry_initial_backoff_seconds: 2,
+                retry_max_backoff_seconds: 30,
+            },
         });
 
         AppState {
@@ -950,7 +990,8 @@ mod tests {
 
         for filename in baseline_files {
             let path = format!("tests/data/graph_rag_baseline/{}", filename);
-            let content = std::fs::read_to_string(&path).expect("baseline markdown file should exist");
+            let content =
+                std::fs::read_to_string(&path).expect("baseline markdown file should exist");
             let app = create_router().with_state(state.clone());
             let req_body = serde_json::to_vec(&IngestRequest {
                 filename: filename.to_string(),
@@ -1022,7 +1063,8 @@ mod tests {
             j2.answer
         );
         assert!(
-            j2.answer.contains("Massachusetts Institute of Technology") || j2.answer.contains("MIT"),
+            j2.answer.contains("Massachusetts Institute of Technology")
+                || j2.answer.contains("MIT"),
             "Expected MIT in answer, got: {}",
             j2.answer
         );
@@ -1550,7 +1592,8 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::OK);
 
         // 3. Test POST {api_prefix}/mcp (ping)
-        let mcp_prefixed_app = create_router_with_prefix("/api/graphrag/v1").with_state(state.clone());
+        let mcp_prefixed_app =
+            create_router_with_prefix("/api/graphrag/v1").with_state(state.clone());
         let resp = mcp_prefixed_app
             .oneshot(
                 Request::builder()
@@ -1565,7 +1608,8 @@ mod tests {
         assert_eq!(resp.status(), StatusCode::OK);
 
         // 4. Test POST /api/v1/mcp (legacy mcp compatibility)
-        let legacy_mcp_app = create_router_with_prefix("/api/graphrag/v1").with_state(state.clone());
+        let legacy_mcp_app =
+            create_router_with_prefix("/api/graphrag/v1").with_state(state.clone());
         let resp = legacy_mcp_app
             .oneshot(
                 Request::builder()
@@ -1703,8 +1747,16 @@ mod tests {
         assert_eq!(ok_resp.status(), StatusCode::OK);
         let bytes = ok_resp.into_body().collect().await.unwrap().to_bytes();
         let sg: crate::ontology::OntologySubgraphResponse = serde_json::from_slice(&bytes).unwrap();
-        assert!(sg.nodes.iter().any(|n| n.id == "sales_orders" && n.layer == 1));
-        assert!(sg.nodes.iter().any(|n| n.id == "sales_orders_order_id" && n.layer == 0));
+        assert!(
+            sg.nodes
+                .iter()
+                .any(|n| n.id == "sales_orders" && n.layer == 1)
+        );
+        assert!(
+            sg.nodes
+                .iter()
+                .any(|n| n.id == "sales_orders_order_id" && n.layer == 0)
+        );
 
         // 2. Unknown focus node -> 404 Not Found
         let not_found = create_router()
