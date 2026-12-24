@@ -13,4 +13,5 @@ This directory holds cross-cutting technical architecture documents, backend cha
 
 ## Canonical Cross-Repo Contracts (Owned Elsewhere)
 - **Keycloak OIDC & Realm Claims**: Owned by `PolecatWorks/Mfe-shell` (`spec/architecture/keycloak-oidc-and-claims-contract.md`).
+- **Local Development Port Registry & Dev-Server Topology**: Owned by `PolecatWorks/Mfe-shell` (`spec/architecture/local-dev-port-registry.md`).
 - **Shared Secret Watcher Crate (`hams::watcher`)**: Implemented by `PolecatWorks/hams`.
