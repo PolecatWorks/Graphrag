@@ -3,14 +3,14 @@ set -e
 
 # Local test runner for Graphrag Robot Framework + Ragas integration tests.
 # Expects:
-#   - Graphrag backend already running on localhost:8080
-#   - HaMS sidecar running on localhost:8079
+#   - Graphrag backend already running on localhost:8081
+#   - HaMS sidecar running on localhost:8091
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-LOCAL_BE_URL="${LOCAL_BE_URL:-http://localhost:8080}"
-LOCAL_HAMS_BE_URL="${LOCAL_HAMS_BE_URL:-http://localhost:8079}"
+LOCAL_BE_URL="${LOCAL_BE_URL:-http://localhost:8081}"
+LOCAL_HAMS_BE_URL="${LOCAL_HAMS_BE_URL:-http://localhost:8091}"
 LLM_BASE_URL="${LLM_BASE_URL:-http://localhost:11434/v1}"
 LLM_MODEL="${LLM_MODEL:-llama3.1:8b}"
 BASELINE_DATA_DIR="${BASELINE_DATA_DIR:-${SCRIPT_DIR}/data/graph_rag_baseline}"

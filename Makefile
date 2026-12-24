@@ -7,8 +7,8 @@
 CONFIG_FILE ?= graphrag-container/config.yaml
 DATABASE_URL ?= postgres://postgres:mysecretpassword@localhost:5432/graphrag
 
-BACKEND_PORT ?= 8080
-BACKEND_HEALTH_PORT ?= 8079
+BACKEND_PORT ?= 8081
+BACKEND_HEALTH_PORT ?= 8091
 ROBOT_REPORT_DIR ?= integration-tests/reports
 
 all: build-docker
@@ -45,6 +45,8 @@ kill-ports:
 # Starts the backend server in a standard development mode
 dev: gr-be-dev
 gr-be-dev: kill-ports
+	GRAPHRAG_BE__SERVER_PORT="$(BACKEND_PORT)" \
+	GRAPHRAG_BE__HAMS__ADDRESS="127.0.0.1:$(BACKEND_HEALTH_PORT)" \
 	cargo run --manifest-path graphrag-container/Cargo.toml -- -c $(CONFIG_FILE)
 
 # Compatibility aliases
@@ -56,7 +58,11 @@ watch: gr-be-watch
 gr-be-watch:
 	-@lsof -t -i:$(BACKEND_PORT) | xargs -r kill -9 2>/dev/null || true
 	-@lsof -t -i:$(BACKEND_HEALTH_PORT) | xargs -r kill -9 2>/dev/null || true
-	cd graphrag-container && GRAPHRAG_BE__LOGGING__LEVEL=debug cargo watch -w src -w config.yaml -x "run -- -c config.yaml"
+	cd graphrag-container && \
+	GRAPHRAG_BE__SERVER_PORT="$(BACKEND_PORT)" \
+	GRAPHRAG_BE__HAMS__ADDRESS="127.0.0.1:$(BACKEND_HEALTH_PORT)" \
+	GRAPHRAG_BE__LOGGING__LEVEL=debug \
+	cargo watch -w src -w config.yaml -x "run -- -c config.yaml"
 
 # Compatibility aliases
 graphrag-be-watch: gr-be-watch
