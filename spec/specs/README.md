@@ -38,4 +38,5 @@ This directory contains the detailed technical specifications and Test-Driven De
 *   [26. Keycloak JWKS Authentication, `graphrag-api` Claims Gatekeeper & `graphrag-sa` Service Auth (`src/auth/`)](./26-keycloak-jwks-auth-and-claims-spec.md) - `complete`
 *   [27. `PolecatWorks/hams` Secret File Watcher (`hams::watcher`)](./27-hams-secret-watcher-spec.md) - `draft` *(staged for `PolecatWorks/hams`)*
 *   [28. Graphrag Secret Hot-Reload & Mount Hygiene](./28-secret-hot-reload-and-mount-hygiene-spec.md) - `draft`
+*   [29. Local Dev Port Alignment (`:8081` HTTP, `:8091` HaMS)](./29-local-dev-port-alignment-spec.md) - `complete`
 

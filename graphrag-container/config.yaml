@@ -4,9 +4,9 @@ database:
   timeout_seconds: 30
 api_prefix: "/api/graphrag/v1"
 server_host: "127.0.0.1"
-server_port: 8080
+server_port: 8081
 hams:
-  address: "127.0.0.1:8079"
+  address: "127.0.0.1:8091"
   name: "graphrag"
   version: "0.1.0"
   logging: true
